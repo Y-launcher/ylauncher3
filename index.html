@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>YChat</title>
+<link rel="icon" id="ico" href="data:,">
+<link rel="apple-touch-icon" id="ati" href="data:,">
+<meta name="theme-color" content="#15803d">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src data: blob:; media-src blob: mediastream:; connect-src https://kwseeoiudkhubugfjayr.supabase.co; base-uri 'none'; form-action 'none'; object-src 'none'; worker-src 'none'; manifest-src 'none'; frame-src 'none'">
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+<div class="app">
+  <div class="row">
+    <div class="backdrop" id="backdrop" data-a="closeSide"></div>
+    <div class="side" id="side"></div>
+    <div class="main">
+      <div class="hd">
+        <button class="ib burger" data-a="burger" title="Чаты" aria-label="Чаты"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+        <h2 id="title" data-a="hprof">YChat</h2>
+        <button class="ib ok" id="callBtn" title="Голосовой звонок" data-a="call" aria-label="Голосовой звонок" style="display:none"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg></button>
+        <button class="ib no" id="rmBtn" title="Удалить из друзей" data-a="rmf" aria-label="Удалить из друзей" style="display:none"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2m3 0v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m4 5v6m6-6v6"/></svg></button>
+        <button class="ib" title="Настройки" data-a="set" aria-label="Настройки"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></svg></button>
+      </div>
+      <div class="cbar" id="cbar"></div>
+      <div class="chat">
+        <div class="stban" id="stBan"></div>
+        <div class="msgs" id="msgs"></div>
+        <div class="cats" id="cats" style="display:none"></div>
+        <div class="rbar" id="rbar" style="display:none"></div>
+        <div class="inp" id="inp" style="display:none">
+          <div class="emo" id="emo"></div>
+          <input id="in" placeholder="Написать сообщение…" autocomplete="off" maxlength="2000">
+          <button class="ib" data-a="emo" title="Эмодзи" aria-label="Эмодзи"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2M9 9h.01M15 9h.01"/></svg></button>
+          <button class="btn" data-a="send" title="Отправить" aria-label="Отправить"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" style="width:18px;height:18px"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4 20-7z"/></svg></button>
+        </div>
+      </div>
+      <!-- звонок: только голос -->
+      <div class="ovl" id="ovl">
+        <div class="cbg"></div><button class="cmin" data-a="cMin" title="Свернуть (звонок продолжится)" aria-label="Свернуть звонок"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" style="width:20px;height:20px"><path d="m6 9 6 6 6-6"/></svg></button><div class="top"><span id="cName"></span><small id="cState"></small><span class="qchip" id="cQ" data-a="safeInfo" title="Код защиты звонка"></span></div>
+        <div class="stage" id="stage"><video id="rvid" data-a="vfull" autoplay playsinline muted></video><div id="shbar"></div><div class="grid" id="grid"></div></div>
+        <div class="ctl" id="cctl"></div>
+      </div>
+    </div>
+  </div>
+  <div class="rail">
+    <button class="rb on" title="Чаты" aria-label="Чаты" data-a="chats"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></button>
+    <button class="rb" id="srvBtn" title="Серверы" aria-label="Серверы" data-a="srv"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/><path d="M7 7.5h.01M7 16.5h.01"/></svg></button>
+    <div class="sep"></div>
+    <button class="rb" title="Безопасность" aria-label="Безопасность" data-a="sec"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></button>
+    <button class="rb" title="Настройки" aria-label="Настройки" data-a="set"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></svg></button>
+  </div>
+</div>
+<audio id="remote" autoplay></audio>
+<div class="toast" id="toast"></div>
+
+<!-- вход / регистрация -->
+<div id="auth"><div class="card" style="width:min(400px,100%)">
+  <div class="logoBig" style="cursor:default"></div><h3 style="font-size:20px;text-align:center">YChat <small class="tag">ранняя версия</small></h3>
+  <div class="nt" id="aNote">Войдите аккаунтом YLauncher или создайте новый — нужна только почта и пароль, без номера телефона.</div>
+  <div id="aBody"></div>
+</div></div>
+
+<!-- настройки -->
+<div class="modal" id="set"><div class="card" id="setBody"></div></div>
+<input type="file" id="file" accept="image/*" hidden>
+<input type="file" id="pfile" accept="image/*" hidden>
+
+<!-- универсальная форма -->
+<div class="modal" id="frm"><div class="card" style="width:min(420px,100%)">
+  <h3 id="fh"></h3><div id="fb"></div><div class="er" id="fe"></div>
+  <div class="acts"><button class="btn g" data-a="fcancel">Отмена</button><button class="btn" id="fo">Готово</button></div>
+</div></div>
+
+<!-- безопасность -->
+<div class="modal" id="sec"><div class="card" id="secBody"></div></div>
+<div class="modal" id="pv"><div class="card" id="pvBody"></div></div>
+
+<script src="js/00-config.js"></script>
+<script src="js/10-util.js"></script>
+<script src="js/20-rpc.js"></script>
+<script src="js/30-crypto.js"></script>
+<script src="js/40-state.js"></script>
+<script src="js/50-auth.js"></script>
+<script src="js/60-app.js"></script>
+<script src="js/70-sound-forms.js"></script>
+<script src="js/80-security.js"></script>
+<script src="js/90-calls.js"></script>
+<script src="js/95-ui-events.js"></script>
+<script src="js/96-profiles.js"></script>
+<script src="js/97-chat-format.js"></script>
+<script src="js/98-accounts-settings.js"></script>
+<script src="js/98b-msg-tools.js"></script>
+<script src="js/98c-servers.js"></script>
+<script src="js/98d-glass.js"></script>
+<script src="js/99-easter-start.js"></script>
+</body>
+</html>
