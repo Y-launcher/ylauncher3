@@ -27,6 +27,14 @@ function turnOnly(raw){
 async function turnFetch(method){
   return fetch(TURN_URL,{method,cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer',headers:{Accept:'application/json'},signal:(window.AbortSignal&&AbortSignal.timeout)?AbortSignal.timeout(8000):undefined});
 }
+function iceWhy(e){
+  const m=String(e&&e.message||e);console.warn('[TURN]',e);
+  if(/^turn \d+/.test(m))return 'воркер ответил '+m.slice(5)+' (проверьте URL и что воркер развёрнут)';
+  if(m=='turn empty')return 'воркер не вернул turn:/turns: серверы с username и credential';
+  if(e&&(e.name=='TimeoutError'||e.name=='AbortError'))return 'воркер не ответил за 8 секунд';
+  if(e&&e.name=='SyntaxError')return 'воркер вернул не JSON';
+  return 'запрос заблокирован: добавьте домен воркера в connect-src (CSP) в index.html или включите CORS на воркере';
+}
 function getIce(force){
   if(!force&&iceC&&iceC.exp>Date.now())return Promise.resolve(iceC.s);
   if(iceP)return iceP;
