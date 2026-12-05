@@ -291,6 +291,47 @@ input[type=range]{accent-color:var(--ac);width:100%}
   .stage .grid{gap:24px}
 }
 @media(prefers-reduced-motion:reduce){.ovl .cbg,.tile.sp .eq b,.qchip i{animation:none!important}}
+
+/* ===== v0.5: профили, приватность, незнакомцы (всё с анимацией) ===== */
+#pv{z-index:12}
+@keyframes slin{from{opacity:0;transform:translateX(-16px)}}
+@keyframes shim{from{background-position:200% 0}to{background-position:-200% 0}}
+@keyframes rise2{from{opacity:0;transform:translateY(14px)}}
+@keyframes wob{50%{transform:rotate(-9deg) scale(1.1)}}
+@keyframes bpop{0%{transform:scale(.3)}70%{transform:scale(1.25)}100%{transform:scale(1)}}
+.it.st{animation:slin .4s cubic-bezier(.2,1,.3,1) both}
+.bdg{animation:bpop .35s cubic-bezier(.3,1.6,.5,1) both}
+.av.anon::after{content:"";position:absolute;inset:0;border-radius:50%;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.38) 50%,transparent 70%);background-size:200% 100%;animation:shim 2.6s linear infinite}
+.stban{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 14px;padding:0 12px;max-height:0;opacity:0;overflow:hidden;border-radius:14px;background:var(--acs);border:1px solid transparent;transform:translateY(-10px);
+  transition:max-height .45s cubic-bezier(.2,1,.3,1),opacity .25s,transform .4s cubic-bezier(.2,1.2,.4,1),margin .35s,padding .35s,border-color .3s}
+.stban.show{max-height:180px;opacity:1;transform:none;margin:8px 14px 4px;padding:10px 12px;border-color:var(--bd)}
+.stb-i{font-size:26px;animation:wob 3s ease-in-out infinite}
+.stb-t{flex:1;min-width:170px;display:flex;flex-direction:column;font-size:13px}
+.stb-t span{color:var(--mu);font-size:12px;line-height:1.4;margin-top:2px}
+.stb-a{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.stban.show .stb-a>*{animation:pop .45s cubic-bezier(.2,1.2,.4,1) both}
+.stban.show .stb-a>*:nth-child(2){animation-delay:.07s}.stban.show .stb-a>*:nth-child(3){animation-delay:.14s}
+.prow{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--bd);animation:rise2 .45s cubic-bezier(.2,1,.3,1) both}
+.prow:nth-of-type(2){animation-delay:.04s}.prow:nth-of-type(3){animation-delay:.08s}.prow:nth-of-type(4){animation-delay:.12s}.prow:nth-of-type(5){animation-delay:.16s}.prow:nth-of-type(6){animation-delay:.2s}
+.prow .nm{flex:1;min-width:0}.prow .nm small{display:block;color:var(--mu);font-size:11px}
+.seg{position:relative;display:flex;flex:none;padding:3px;border-radius:12px;background:var(--s2);border:1px solid var(--bd);--n:3;--i:0}
+.seg i{position:absolute;top:3px;bottom:3px;left:3px;width:calc((100% - 6px)/var(--n));border-radius:9px;background:var(--ac);box-shadow:0 4px 12px var(--acs);
+  transform:translateX(calc(100% * var(--i)));transition:transform .38s cubic-bezier(.3,1.45,.5,1)}
+.seg button{position:relative;z-index:1;flex:1;padding:6px 10px;font-size:12px;font-weight:600;color:var(--mu);white-space:nowrap;transition:color .25s}
+.seg button.on{color:var(--on)}
+.vpair{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:8px 0 12px}
+.vcard{background:var(--s2);border-radius:14px;padding:10px;min-width:0;animation:pop .5s cubic-bezier(.2,1.2,.4,1) both}
+.vcard:nth-child(2){animation-delay:.09s}
+.vlab{font-size:10px;color:var(--mu);margin-bottom:8px;font-weight:700;text-transform:uppercase;letter-spacing:.4px}
+.vrow{display:flex;gap:10px;align-items:center}
+.vtx{display:flex;flex-direction:column;min-width:0}.vtx b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vtx small{color:var(--mu);font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sr.blk{animation:rise2 .4s both}
+.pvh{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px}
+.pvh>*{animation:rise2 .5s cubic-bezier(.2,1,.3,1) both}
+.pvh>*:nth-child(2){animation-delay:.06s}.pvh>*:nth-child(3){animation-delay:.12s}.pvh>*:nth-child(4){animation-delay:.18s}.pvh>*:nth-child(5){animation-delay:.24s}.pvh>*:nth-child(6){animation-delay:.3s}
+.pvh .av{width:96px;height:96px;font-size:38px;animation:pop .55s cubic-bezier(.2,1.4,.4,1) both}
+@media(max-width:700px){.vpair{grid-template-columns:1fr}.prow{flex-wrap:wrap}.seg{margin-left:auto}}
 </style>
 </head>
 <body>
@@ -307,6 +348,7 @@ input[type=range]{accent-color:var(--ac);width:100%}
         <button class="ib" title="Настройки" data-a="set">⚙</button>
       </div>
       <div class="chat">
+        <div class="stban" id="stBan"></div>
         <div class="msgs" id="msgs"></div>
         <div class="cats" id="cats" style="display:none"></div>
         <div class="inp" id="inp" style="display:none">
@@ -354,6 +396,7 @@ input[type=range]{accent-color:var(--ac);width:100%}
 
 <!-- безопасность -->
 <div class="modal" id="sec"><div class="card" id="secBody"></div></div>
+<div class="modal" id="pv"><div class="card" id="pvBody"></div></div>
 
 <script>
 'use strict';
@@ -373,10 +416,13 @@ const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;'
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const COL=['#5865f2','#e11d48','#0ea5e9','#f59e0b','#8b5cf6','#14b8a6','#ec4899','#84cc16'];
 const colOf=n=>{let h=0;for(const c of n.toLowerCase())h=(h*31+c.charCodeAt(0))>>>0;return COL[h%COL.length]};
+function avx(n,p,s,st){
+  const inner=p.anon?'?':p.photo?`<img src="${esc(p.photo)}" alt="">`:p.emoji?esc(p.emoji):esc(n[0]||'?').toUpperCase();
+  return `<div class="av ${s?'s':''}${p.anon?' anon':''}" style="background:${p.anon?'#8a94a6':p.photo?'none':(p.color||colOf(n))}">${inner}${st?`<i class="dot ${st=='online'?'on':st=='ingame'?'ig':''}"></i>`:''}</div>`}
 const av=(n,s,st)=>{
-  const low=String(n).toLowerCase(),isMe=me&&low==me.nick.toLowerCase(),p=isMe?PROFILE:(CT[low]||{});
-  const inner=p.photo?`<img src="${esc(p.photo)}" alt="">`:p.emoji?esc(p.emoji):esc(n[0]||'?').toUpperCase();
-  return `<div class="av ${s?'s':''}" style="background:${p.photo?'none':(p.color||colOf(n))}">${inner}${st?`<i class="dot ${st=='online'?'on':st=='ingame'?'ig':''}"></i>`:''}</div>`};
+  const low=String(n).toLowerCase(),isMe=me&&low==me.nick.toLowerCase();let p;
+  if(isMe)p=PROFILE;else{const q=PR[low]||{},c=CT[low]||{};p={photo:q.photo||'',emoji:c.emoji||q.emoji||'',color:q.color||'',anon:!!q.anon&&!c.emoji}}
+  return avx(n,p,s,st)};
 let tt;function toast(t){const e=$('toast');e.textContent=t;e.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('show'),3500)}
 function setSide(open){$('side').classList.toggle('open',open);$('backdrop').classList.toggle('show',open)}
 
@@ -447,7 +493,7 @@ try{const o=JSON.parse(localStorage.getItem('ychat')||'{}')||{};if(typeof o.them
 const saveAp=()=>{try{localStorage.setItem('ychat',JSON.stringify(appear))}catch(e){}};
 const saveSess=()=>tokSet('ychat.sess',me?{nick:me.nick}:null);
 /* ---- v0.3: версия, настройки, аккаунты, профиль ---- */
-const VER='0.4',OFF='@ychat',REPORT_EMAIL='triputropatropatpripa89@gmail.com',MAX_ACC=2;
+const VER='0.5',OFF='@ychat',REPORT_EMAIL='triputropatropatpripa89@gmail.com',MAX_ACC=2;
 const LOGO='data:image/png;base64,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';
 const lsj=(k,d)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}};
 const lss=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
@@ -457,21 +503,23 @@ const tokGet=k=>{for(const st of [localStorage,sessionStorage]){try{const v=st.g
 const tokSet=(k,v)=>{const a=SET.remember===false?sessionStorage:localStorage,b=a===localStorage?sessionStorage:localStorage;try{b.removeItem(k);v==null?a.removeItem(k):a.setItem(k,JSON.stringify(v))}catch(e){}};
 let accs=tokGet('ychat.accs')||[];accs=Array.isArray(accs)?accs.filter(a=>a&&/^[A-Za-z0-9_]{3,16}$/.test(a.nick)&&typeof a.token=='string'&&typeof a.email=='string').slice(0,MAX_ACC):[];
 const saveAccs=()=>tokSet('ychat.accs',accs);
-function wipeLocal(nick){const k=String(nick).toLowerCase();['prof','ct','off','known','req','egg'].forEach(x=>{try{localStorage.removeItem('ychat.'+x+'.'+k)}catch(e){}})}
+function wipeLocal(nick){const k=String(nick).toLowerCase();['prof','ct','off','known','req','egg','pr','priv','profts'].forEach(x=>{try{localStorage.removeItem('ychat.'+x+'.'+k)}catch(e){}})}
 const nk=()=>me?me.nick.toLowerCase():'';
 const PDEF={name:'',bio:'',status:'',emoji:'',color:'',photo:''};
-let PROFILE=Object.assign({},PDEF),CT=Object.create(null),offL=[],frInit=false,lastOn=Object.create(null),setPage='home',lastSetPage='home',repCat='bug',lastRep=0,eggN=0,eggT=0;
+let PR=Object.create(null),DM=Object.create(null),DMLAST=0,DMINIT=false,BLK=[],prTick=0,prSig='',PRIV={v_name:'friends',v_bio:'friends',v_status:'friends',v_avatar:'friends',dm:'all'},PROFILE=Object.assign({},PDEF),CT=Object.create(null),offL=[],frInit=false,lastOn=Object.create(null),setPage='home',lastSetPage='home',repCat='bug',lastRep=0,eggN=0,eggT=0;
 const CATS={bug:['🐞','Баг'],threat:['⚠️','Угроза'],idea:['💡','Идея']};
 const EMO_AV=['😊','😎','🤖','👾','🦊','🐱','🐼','🐸','🦄','🔥','⚡','🌙','🎮','🚀','🍕','👑'];
 const mid=()=>'o'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const nowS=()=>Date.now()/1e3|0;
 function upsertAcc(a){const i=accs.findIndex(x=>x.nick.toLowerCase()==a.nick.toLowerCase());if(i>=0)accs[i]=a;else{if(accs.length>=MAX_ACC)return false;accs.push(a)}saveAccs();return true}
 function genNick(email,i){let b=email.split('@')[0].replace(/[^A-Za-z0-9_]/g,'').slice(0,11);if(b.length<3)b=(b+'user').slice(0,6);return i?b+String(Math.floor(Math.random()*9000+1000)):b}
-function dn(n){n=String(n);const l=n.toLowerCase();if(me&&l==me.nick.toLowerCase())return (PROFILE.name||'').trim()||n;return ((CT[l]||{}).name||'').trim()||n}
+function dn(n){n=String(n);const l=n.toLowerCase();if(me&&l==me.nick.toLowerCase())return (PROFILE.name||'').trim()||n;
+  const c=((CT[l]||{}).name||'').trim();if(c)return c;const q=PR[l]||{};return (q.name||'').trim()||(q.anon?'Аноним':n)}
 function loadProfile(){
   const o=lsj('ychat.prof.'+nk(),{})||{};PROFILE=Object.assign({},PDEF);for(const k in PDEF)if(typeof o[k]=='string')PROFILE[k]=o[k];
   if(!/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(PROFILE.photo))PROFILE.photo='';
   if(PROFILE.color&&!/^#[0-9a-f]{6}$/i.test(PROFILE.color))PROFILE.color='';
+  PR=Object.create(null);{const pr=lsj('ychat.pr.'+nk(),{})||{};for(const k of Object.keys(pr)){if(/^[a-z0-9_]{3,16}$/.test(k)&&pr[k]&&typeof pr[k]=='object')PR[k]=cleanPr(pr[k])}}
   CT=Object.create(null);const c=lsj('ychat.ct.'+nk(),{})||{};
   for(const k of Object.keys(c)){const v=c[k];if(v&&typeof v=='object')CT[k]={name:String(v.name||'').slice(0,30),emoji:String(v.emoji||'').slice(0,4)}}
 }
@@ -560,8 +608,8 @@ let loops=[];
 function stopLoops(){loops.forEach(clearInterval);loops=[];clearInterval(pollI);pollI=null}
 async function startApp(){
   $('auth').classList.remove('show');lastInbox=-1;callAfter=-1;frInit=false;
-  loadProfile();loadOff();
-  await loadFr();renderAll();
+  loadProfile();loadPriv();loadOff();
+  await loadFr();renderAll();syncProfile();dmPoll();
   if(window.innerWidth<=700&&!cur)setSide(true);
   stopLoops();presence();tick();pollCalls();
   loops.push(setInterval(tick,2500),setInterval(loadFr,8000),setInterval(presence,60000));setPoll();
@@ -575,8 +623,8 @@ async function loadFr(){
   const prev=new Map(friends.map(f=>[f.nick.toLowerCase(),f.status]));
   friends=(r.friends||[]).map(f=>({nick:f.nick,status:f.status||'offline'}));
   incoming=r.incoming||[];outgoing=r.outgoing||[];
-  if(cur&&cur!=OFF&&!friendOf(cur)){cur=null}
-  friendEvents(prev);
+  if(cur&&cur!=OFF&&!friendOf(cur)&&!DM[cur.toLowerCase()]){cur=null}
+  friendEvents(prev);profSoon();
   renderSide();renderHead();
 }
 let busy=false;
@@ -593,10 +641,10 @@ async function tick(){
       lastInbox=Math.max(lastInbox,r.last||0);
       renderSide();
     }
-    if(cur&&cur!=OFF)await fetchChat(cur);
+    dmPoll();if(cur&&cur!=OFF&&friendOf(cur))await fetchChat(cur);
   }finally{busy=false}
 }
-async function fetchChat(n){
+async function fetchChat(n){if(!friendOf(n))return;
   const L=msgs[n.toLowerCase()]||(msgs[n.toLowerCase()]=[]);
   const after=L.length?L[L.length-1].id:0;
   const r=await rpc('chat_fetch',{p_token:me.token,p_with:n,p_after:after});
@@ -619,6 +667,7 @@ async function send(){
   $('in').value='';
   if(v[0]=='/'&&cmd(v))return;
   if(cur==OFF)return sendReport(v);
+  if(!friendOf(cur))return sendDm(cur,v);
   let s;try{s=await seal(cur,v)}catch(e){return toast('Не удалось зашифровать сообщение')}
   const r=await rpc('chat_send',{p_token:me.token,p_to:cur,p_body:s});
   const e=chk(r);if(e){$('in').value=v;return toast(e)}
@@ -645,22 +694,23 @@ function renderSide(){
   if(!me){$('side').innerHTML='';return}
   updTitle();
   const uo=unread[OFF]||0;
-  let h=`<div class="sh"><span class="logo"></span><span class="gt" style="margin-left:8px">YChat</span><button class="ib ok" title="Добавить друга" data-a="addf">＋</button></div><div class="sl">`;
+  let h=`<div class="sh"><span class="logo"></span><span class="gt" style="margin-left:8px">YChat</span><button class="ib" title="Написать по нику" data-a="dmNew">✉</button><button class="ib ok" title="Добавить друга" data-a="addf">＋</button></div><div class="sl">`;
   h+=`<button class="it ${cur==OFF?'on':''}" data-a="chat" data-n="${OFF}"><div class="av logo"></div><span class="nm">YChat<i class="vf">✓</i><small>${esc(offLast())}</small></span>${uo?`<span class="bdg">${uo}</span>`:''}</button>`;
   if(incoming.length)h+=`<div class="cap">Запросы в друзья</div>`+incoming.map(n=>`<div class="rq">${av(n,1)}<span class="nm">${esc(n)}</span><button class="ib ok" title="Принять" data-a="acc" data-n="${esc(n)}">✓</button><button class="ib no" title="Отклонить" data-a="rej" data-n="${esc(n)}">✕</button></div>`).join('');
-  h+=`<div class="cap">Друзья — ${friends.length}</div>`;
+  h+=strHtml();h+=`<div class="cap">Друзья — ${friends.length}</div>`;
   const fs=[...friends].sort((a,b)=>(b.status!='offline')-(a.status!='offline')||a.nick.localeCompare(b.nick));
-  h+=fs.map(f=>{const u=unread[f.nick.toLowerCase()]||0;return `<button class="it ${cur&&cur.toLowerCase()==f.nick.toLowerCase()?'on':''}" data-a="chat" data-n="${esc(f.nick)}">${av(f.nick,0,f.status)}<span class="nm">${esc(dn(f.nick))}<small>${stText(f)}</small></span>${u?`<span class="bdg">${u}</span>`:''}</button>`}).join('')||'<div class="empty" style="padding:20px 8px">Пока никого. Нажмите ＋ и введите ник друга.</div>';
+  h+=fs.map(f=>{const u=unread[f.nick.toLowerCase()]||0;return `<button class="it ${cur&&cur.toLowerCase()==f.nick.toLowerCase()?'on':''}" data-a="chat" data-n="${esc(f.nick)}">${av(f.nick,0,f.status)}<span class="nm">${esc(dn(f.nick))}<small>${stText(f)}${stOf(f.nick)}</small></span>${u?`<span class="bdg">${u}</span>`:''}</button>`}).join('')||'<div class="empty" style="padding:20px 8px">Пока никого. Нажмите ＋ и введите ник друга.</div>';
   if(outgoing.length)h+=`<div class="cap">Ожидают ответа</div>`+outgoing.map(n=>`<div class="rq" style="color:var(--mu)">${av(n,1)}<span class="nm">${esc(n)}</span></div>`).join('');
   $('side').innerHTML=h+`</div><div class="me"><button class="avb" data-a="setP">${av(me.nick,0,'online')}</button><div style="flex:1;min-width:0"><b>${esc(dn(me.nick))}</b><small>${esc(PROFILE.status||'в сети')}</small></div><button class="ib" title="Безопасность" data-a="sec">🔒</button><button class="ib" title="Настройки" data-a="set">⚙</button></div>`;
 }
 function renderHead(){
-  const o=cur==OFF,f=!o&&cur&&friendOf(cur);
-  $('title').innerHTML=o?`YChat<i class="vf">✓</i><small>официальный чат</small>`:f?`@ ${esc(dn(f.nick))}<small>${stText(f)}</small>`:'YChat';
+  const o=cur==OFF,f=!o&&cur&&friendOf(cur),st=!o&&!f&&cur&&DM[cur.toLowerCase()];
+  $('title').innerHTML=o?`YChat<i class="vf">✓</i><small>официальный чат</small>`:f?`@ ${esc(dn(f.nick))}<small>${stText(f)}${stOf(f.nick)}</small>`:st?`${esc(dn(cur))}<small>@${esc(cur)} · не в друзьях</small>`:'YChat';
   $('callBtn').style.display=f?'':'none';$('rmBtn').style.display=f?'':'none';
-  $('inp').style.display=(f||o)?'':'none';
+  $('inp').style.display=(f||o||st)?'':'none';
   $('cats').style.display=o?'flex':'none';if(o)renderCats();
   $('in').placeholder=o?'Опишите баг, угрозу или идею…':'Написать сообщение…';
+  renderBan(st?cur.toLowerCase():null);
 }
 const linkify=t=>esc(t).replace(/(https?:\/\/[^\s<]+)/g,u=>`<a href="${u}" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">${u}</a>`);
 const dayName=at=>{const d=new Date(at*1e3);return d.toDateString()==new Date().toDateString()?'Сегодня':d.toDateString()==new Date(Date.now()-864e5).toDateString()?'Вчера':d.toLocaleDateString('ru-RU',{day:'numeric',month:'long',year:'numeric'})};
@@ -675,7 +725,7 @@ function renderMsgs(force){
   box.style.backgroundImage=appear.bg?(appear.bg.startsWith('lin')?appear.bg:`url("${appear.bg}")`):'';
   if(!cur){box.innerHTML='<div class="empty">Выберите друга слева или добавьте нового кнопкой ＋<br>Сообщения шифруются в браузере перед отправкой (защита от случайного чтения в базе; это пока не сквозное шифрование).</div>';return}
   if(cur==OFF){renderOffMsgs(box);if(force||near)box.scrollTop=1e9;return}
-  const L=msgs[cur.toLowerCase()]||[];let p=null,pt=0,pd='';
+  const L=thread(cur);let p=null,pt=0,pd='';
   box.innerHTML=L.map(m=>{const who=m.mine?me.nick:cur,dk=new Date(m.at*1e3).toDateString(),nd=dk!==pd,sys=m.body.startsWith('📞'),g=!nd&&!sys&&p===who&&m.at-pt<300;
     const sep=nd?`<div class="dsep"><span>${dayName(m.at)}</span></div>`:'';p=sys?null:who;pt=m.at;pd=dk;
     if(sys)return sep+`<div class="sysrow">${esc(m.body)}<span class="t">${fmtT(m.at)}</span></div>`;
@@ -1061,7 +1111,7 @@ const ACT={
   theme:n=>{appear.theme=n;saveAp();apply()},bg:n=>{appear.bg=okBg(n);saveAp();apply()},
   accReset:()=>{appear.acc='';saveAp();apply()},bgFile:()=>$('file').click(),
   cAccept:acceptCall,cHang:()=>endCall('',true),cMute:muteToggle,
-  hprof:()=>{if(cur&&cur!=OFF)friendProfile(cur)},
+  hprof:()=>{if(cur&&cur!=OFF)showProfile(cur)},
   cat:n=>{repCat=n;renderCats()},mail:mailReport,toOff:()=>{$('set').classList.remove('show');openChat(OFF)},
   tgl:n=>{SET[n]=!SET[n];if(n=='notif'&&SET.notif&&window.Notification&&Notification.permission=='default')Notification.requestPermission();saveSet();if(n=='remember'){saveAccs();saveSess()}renderSet()},
   font:n=>{SET.font=n;saveSet();applyTheme();renderSet()},
@@ -1072,6 +1122,15 @@ const ACT={
   resetLook:()=>{appear={theme:null,acc:'',bg:''};SET.font='m';saveAp();saveSet();apply();renderSet()},
   resetProf:()=>{if(confirm('Сбросить профиль?')){PROFILE=Object.assign({},PDEF);profChanged(1)}},
   egg:eggTap,
+  pv:n=>{const [k,v]=String(n).split(':');if(!Object.prototype.hasOwnProperty.call(PRIV,k))return;
+    if(k=='dm'?!(v=='all'||v=='friends'):!(v=='all'||v=='friends'||v=='none'))return;
+    PRIV[k]=v;savePriv();pushProfile();
+    const sg=document.querySelector('.seg[data-k="'+k+'"]');
+    if(sg){const o=sg.dataset.o.split(',');sg.style.setProperty('--i',o.indexOf(v));sg.querySelectorAll('button').forEach((b,j)=>b.classList.toggle('on',o[j]==v))}
+    const pp=$('pvPrev');if(pp)pp.innerHTML=privPrev()},
+  unblk:async n=>{const e=chk(await rpc('ys_block',{p_token:me.token,p_nick:n,p_on:false}));if(e)return toast(e);BLK=BLK.filter(x=>x!=n);renderSet();renderSide()},
+  dmNew,stAdd,stAcc,stBlk,stDel,
+  pvClose:()=>$('pv').classList.remove('show'),pvEdit:()=>{$('pv').classList.remove('show');if(cur&&friendOf(cur))friendProfile(cur)},
   cShare:toggleShare,cAudio:()=>openSet('audio'),
   vfull:()=>{const v=$('rvid');if(document.fullscreenElement)document.exitFullscreen();else if(v.requestFullscreen)v.requestFullscreen().catch(()=>{})},
   micTest:()=>MT?stopMicTest(true):startMicTest(),spkTest,
@@ -1114,6 +1173,173 @@ document.addEventListener('touchend',e=>{
   else if(dx<0&&$('side').classList.contains('open'))setSide(false);
 },{passive:true});
 
+
+/* ============================================================ v0.5: профили, приватность, незнакомцы */
+function cleanPr(x){
+  const o={v:+x.v||0,anon:!!x.anon};
+  if(typeof x.name=='string')o.name=x.name.slice(0,30);
+  if(typeof x.bio=='string')o.bio=x.bio.slice(0,140);
+  if(typeof x.status=='string')o.status=x.status.slice(0,60);
+  if(typeof x.emoji=='string')o.emoji=x.emoji.slice(0,8);
+  if(typeof x.color=='string'&&/^#[0-9a-f]{6}$/i.test(x.color))o.color=x.color;
+  if(typeof x.photo=='string'&&x.photo.length<60000&&/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(x.photo))o.photo=x.photo;
+  return o;
+}
+const stOf=n=>{const q=PR[String(n).toLowerCase()]||{};return q.status?' · '+q.status:''};
+const thread=k=>{k=String(k).toLowerCase();const a=DM[k]||[],b=msgs[k]||[];return a.length?a.concat(b).sort((x,y)=>x.at-y.at):b};
+const DMST={no_user:'Пользователь с таким ником не найден',closed:'Этот пользователь не принимает сообщения от незнакомцев',friends:'Вы уже друзья — пишите в обычном чате',limit:'Подождите ответа: без ответа можно отправить не больше 20 сообщений',rate:'Слишком часто, подождите немного',invalid:'Некорректное сообщение'};
+
+/* ---- приватность ---- */
+function loadPriv(){
+  const o=lsj('ychat.priv.'+nk(),{})||{};
+  PRIV={v_name:'friends',v_bio:'friends',v_status:'friends',v_avatar:'friends',dm:'all'};
+  for(const k of Object.keys(PRIV)){const v=o[k];if(k=='dm'?(v=='all'||v=='friends'):(v=='all'||v=='friends'||v=='none'))PRIV[k]=v}
+}
+const savePriv=()=>lss('ychat.priv.'+nk(),PRIV);
+function privPrev(){
+  const one=(lab,rel)=>{
+    const ok=v=>v=='all'||(rel=='f'&&v=='friends'),sn=ok(PRIV.v_name),sb=ok(PRIV.v_bio),ss=ok(PRIV.v_status),sa=ok(PRIV.v_avatar);
+    const p=sa?{photo:PROFILE.photo,emoji:PROFILE.emoji,color:PROFILE.color}:{anon:!sn&&rel!='f'};
+    const nm=sn?((PROFILE.name||'').trim()||me.nick):(rel=='f'?me.nick:'Аноним');
+    return `<div class="vcard"><div class="vlab">${lab}</div><div class="vrow">${avx(me.nick,p,0)}<div class="vtx"><b>${esc(nm)}</b>${sb&&PROFILE.bio?`<small>${esc(PROFILE.bio)}</small>`:''}${ss&&PROFILE.status?`<small>● ${esc(PROFILE.status)}</small>`:''}${!sn&&!sa&&rel!='f'?'<small>профиль скрыт</small>':''}</div></div></div>`};
+  return one('Незнакомец видит','s')+one('Друг видит','f');
+}
+
+/* ---- синхронизация своего профиля ---- */
+let pushT=null,warnedProf=false;
+function pushProfile(){clearTimeout(pushT);lss('ychat.profts.'+nk(),nowS());pushT=setTimeout(doPush,900)}
+async function doPush(){
+  if(!me)return;
+  const body={name:PROFILE.name,bio:PROFILE.bio,status:PROFILE.status,emoji:PROFILE.emoji,color:PROFILE.color,photo:PROFILE.photo,
+    v_name:PRIV.v_name,v_bio:PRIV.v_bio,v_status:PRIV.v_status,v_avatar:PRIV.v_avatar,dm:PRIV.dm};
+  const r=await rpc('ys_profile_set',{p_token:me.token,p_data:body});
+  if(r&&r.status=='rate'){clearTimeout(pushT);pushT=setTimeout(doPush,2500);return}
+  if(r&&r.status=='invalid'){toast('Сервер не принял профиль: проверьте имя и фото')}
+  else if(r&&r.__missing&&!warnedProf){warnedProf=true;toast(fail(r))}
+}
+async function syncProfile(){
+  if(!me)return;
+  const r=await rpc('ys_profile_get',{p_token:me.token});
+  if(!r||bad(r)||r.status!='ok'){if(r&&r.__missing&&!warnedProf){warnedProf=true;toast(fail(r))}return}
+  const lt=lsj('ychat.profts.'+nk(),0)||0;
+  if(r.empty||!(r.updated>lt)){doPush();return}
+  const g=(k,m)=>typeof r[k]=='string'?r[k].slice(0,m):'';
+  PROFILE={name:g('name',30),bio:g('bio',140),status:g('status_text',60),emoji:g('emoji',8),color:/^#[0-9a-f]{6}$/i.test(r.color||'')?r.color:'',
+    photo:/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(r.photo||'')&&r.photo.length<60000?r.photo:''};
+  for(const k of Object.keys(PRIV)){const v=r[k];if(k=='dm'?(v=='all'||v=='friends'):(v=='all'||v=='friends'||v=='none'))PRIV[k]=v}
+  saveProfile();savePriv();lss('ychat.profts.'+nk(),r.updated);renderAll();
+  if($('set').classList.contains('show'))renderSet();
+}
+
+/* ---- профили других людей ---- */
+let prBusy=false;
+function profSoon(){prTick++;const sg=friends.map(f=>f.nick).join(',')+'|'+incoming.join(',');if(sg!==prSig||prTick%4==0){prSig=sg;loadProfiles()}}
+async function loadProfiles(){
+  if(!me||prBusy)return;
+  const set=new Set(friends.map(f=>f.nick.toLowerCase()));
+  Object.keys(DM).forEach(k=>set.add(k));incoming.forEach(n=>set.add(n.toLowerCase()));
+  if(cur&&cur!=OFF)set.add(cur.toLowerCase());
+  const nicks=[...set].filter(n=>/^[a-z0-9_]{3,16}$/.test(n)&&n!=nk()).slice(0,60);if(!nicks.length)return;
+  const known={};nicks.forEach(n=>{if(PR[n]&&PR[n].v!=null)known[n]=PR[n].v});
+  prBusy=true;const tk=me.token;
+  try{
+    const r=await rpc('ys_profiles_get',{p_token:tk,p_nicks:nicks,p_known:known});
+    if(!me||me.token!=tk||bad(r)||r.status!='ok')return;
+    let ch=false;
+    for(const n of nicks){const x=(r.profiles||{})[n];if(!x||x.same)continue;PR[n]=cleanPr(x);ch=true}
+    if(ch){lss('ychat.pr.'+nk(),PR);renderSide();renderHead();renderMsgs()}
+  }finally{prBusy=false}
+}
+function showProfile(n){
+  if(!n||n==OFF)return;
+  const k=n.toLowerCase(),q=PR[k]||{},c=CT[k]||{},f=friendOf(n),nm=(c.name||'').trim()||q.name||(q.anon?'Аноним':n);
+  $('pvBody').innerHTML=`<div class="pvh">${av(n)}<b style="font-size:18px">${esc(nm)}</b><div class="nt" style="margin:0">@${esc(n)}${f?' · '+stText(f):' · не в друзьях'}</div>`
+    +(q.status?`<div class="tag on">● ${esc(q.status)}</div>`:'')+(q.bio?`<div style="line-height:1.5;margin-top:4px;overflow-wrap:anywhere">${esc(q.bio)}</div>`:'')
+    +(q.anon?`<div class="nt" style="margin-top:6px">🕶 Профиль скрыт: человек ограничил, кто его видит.</div>`:'')
+    +`</div><div class="acts" style="justify-content:center">${f?'<button class="btn g" data-a="pvEdit">✏️ Имя для себя</button>':''}<button class="btn" data-a="pvClose">Закрыть</button></div>`;
+  $('pv').classList.add('show');
+}
+document.addEventListener('click',e=>{if(e.target&&e.target.id=='pv')e.target.classList.remove('show')});
+
+/* ---- сообщения от незнакомцев ---- */
+let dmBusy=false;
+function strHtml(){
+  const sk=Object.keys(DM).filter(k=>DM[k].length&&!friendOf(k)&&!BLK.includes(k)).sort((a,b)=>DM[b][DM[b].length-1].at-DM[a][DM[a].length-1].at);
+  if(!sk.length)return '';
+  return `<div class="cap">Незнакомцы — ${sk.length}</div>`+sk.map((k,i)=>{const L=DM[k],m=L[L.length-1],u=unread[k]||0;
+    return `<button class="it st ${cur&&cur.toLowerCase()==k?'on':''}" style="animation-delay:${Math.min(i,8)*50}ms" data-a="chat" data-n="${esc(k)}">${av(k)}<span class="nm">${esc(dn(k))}<small>${esc((m.mine?'Вы: ':'')+m.body.replace(/\s+/g,' ').slice(0,34))}</small></span>${u?`<span class="bdg">${u}</span>`:''}</button>`}).join('');
+}
+async function dmPoll(wait){
+  if(wait)while(dmBusy)await sleep(80);
+  if(!me||dmBusy)return;dmBusy=true;const tk=me.token;
+  try{
+    const r=await rpc('ys_dm_poll',{p_token:tk,p_after:DMLAST});
+    if(!me||me.token!=tk||bad(r)||r.status!='ok')return;
+    BLK=(r.blocked||[]).filter(x=>typeof x=='string');
+    let add=0,fresh=false;const list=r.messages||[];
+    for(const m of list){
+      DMLAST=Math.max(DMLAST,m.id);
+      const mine=String(m.from).toLowerCase()==nk(),k=String(mine?m.to:m.from).toLowerCase();
+      const L=DM[k]||(DM[k]=[]);if(L.some(x=>x.id==m.id))continue;
+      if(!L.length)fresh=true;
+      const body=await unseal(k,m.body);L.push({id:m.id,mine,body,at:m.at});add++;
+      if(!mine&&DMINIT&&!friendOf(k)&&!BLK.includes(k)){
+        const other=k!=(cur||'').toLowerCase(),tx=SET.preview?body.slice(0,80):'Новое сообщение';
+        if(other){unread[k]=(unread[k]||0)+1;toast('✉ '+dn(k)+': '+tx)}
+        if(other||document.hidden)pushNote(dn(k),tx,true);
+      }
+    }
+    if(list.length<200)DMINIT=true;
+    if(add){renderSide();renderHead();if(cur&&DM[cur.toLowerCase()])renderMsgs()}
+    if(fresh)loadProfiles();
+  }finally{dmBusy=false}
+}
+async function sendDm(to,v){
+  let s;try{s=await seal(to,v)}catch(e){$('in').value=v;return toast('Не удалось зашифровать сообщение')}
+  const r=await rpc('ys_dm_send',{p_token:me.token,p_to:to,p_body:s}),st=r&&r.status;
+  if(st!='ok'){$('in').value=v;if(st=='friends')loadFr();return toast(DMST[st]||chk(r)||'Не удалось отправить')}
+  await dmPoll(true);renderMsgs(true);renderSide();
+}
+function dmNew(){
+  formM('Написать по нику',[{k:'n',l:'Ник',m:16},{k:'t',l:'Сообщение',m:500}],'Отправить',async v=>{
+    const n=v.n.trim().replace(/^@/,''),t=v.t.trim();
+    if(!/^[A-Za-z0-9_]{3,16}$/.test(n))return 'Некорректный ник';
+    if(!t)return 'Введите сообщение';
+    if(n.toLowerCase()==nk())return ST.self;
+    const fo=friendOf(n);if(fo){await openChat(fo.nick);return ''}
+    let s;try{s=await seal(n,t)}catch(e){return 'Не удалось зашифровать сообщение'}
+    const r=await rpc('ys_dm_send',{p_token:me.token,p_to:n,p_body:s}),st=r&&r.status;
+    if(st!='ok')return DMST[st]||chk(r)||'Не удалось отправить';
+    const k=n.toLowerCase();DM[k]=DM[k]||[];
+    await dmPoll(true);await openChat(k);return '';
+  },'Пока вы не друзья, человек видит вас как «Аноним»: имя, фото и статус скрыты. Он сможет ответить и позвать вас в друзья.');
+}
+function renderBan(k){
+  const b=$('stBan');
+  if(!k){b.classList.remove('show');return}
+  const inc=incoming.find(n=>n.toLowerCase()==k),out=outgoing.some(n=>n.toLowerCase()==k),open=PRIV.v_name=='all'||PRIV.v_avatar=='all';
+  b.innerHTML=`<div class="stb-i">🕶</div><div class="stb-t"><b>${esc(dn(k))} — не в друзьях</b><span>${open?'Часть вашего профиля открыта всем, остальное скрыто.':'Для этого человека вы — Аноним: имя, фото и статус скрыты, пока вы не станете друзьями.'}</span></div>`
+    +`<div class="stb-a">${inc?'<button class="btn sm" data-a="stAcc">✓ Принять</button>':out?'<span class="tag">запрос отправлен</span>':'<button class="btn sm" data-a="stAdd">➕ В друзья</button>'}<button class="btn g sm" data-a="stBlk" title="Заблокировать">🚫</button><button class="btn g sm" data-a="stDel" title="Удалить переписку">🗑</button></div>`;
+  b.classList.add('show');
+}
+async function stAdd(){
+  const n=cur;if(!n||!me)return;
+  const r=await rpc('fr_request',{p_token:me.token,p_nick:n}),s=typeof r=='string'?r:'';
+  if(s=='accepted')toast('Теперь вы друзья с '+n);
+  else{const e=chk(r);if(e)return toast(e);toast('Запрос отправлен')}
+  await loadFr();renderHead();
+}
+function stAcc(){const n=incoming.find(x=>x.toLowerCase()==(cur||'').toLowerCase());if(n)respond(n,true)}
+async function stBlk(){
+  const k=(cur||'').toLowerCase();if(!k||!confirm('Заблокировать @'+k+'? Он больше не сможет вам писать.'))return;
+  const e=chk(await rpc('ys_block',{p_token:me.token,p_nick:k,p_on:true}));if(e)return toast(e);
+  if(!BLK.includes(k))BLK.push(k);cur=null;renderAll();toast('Заблокирован: @'+k);
+}
+async function stDel(){
+  const k=(cur||'').toLowerCase();if(!k||!confirm('Удалить переписку с @'+k+'? Она пропадёт у обоих.'))return;
+  const e=chk(await rpc('ys_dm_clear',{p_token:me.token,p_nick:k}));if(e)return toast(e);
+  delete DM[k];cur=null;renderAll();
+}
 
 /* ============================================================ v0.3: официальный чат */
 function saveOff(){if(offL.length>200)offL=offL.slice(-200);lss('ychat.off.'+nk(),offL)}
@@ -1199,7 +1425,7 @@ function friendProfile(n){
 function resetState(hang){
   if(CALL){if(!hang)CALL.nolog=1;endCall('',!!hang)}
   stopLoops();friends=[];incoming=[];outgoing=[];cur=null;offL=[];frInit=false;lastOn=Object.create(null);callAfter=-1;lastInbox=-1;
-  Object.keys(msgs).forEach(k=>delete msgs[k]);Object.keys(unread).forEach(k=>delete unread[k]);
+  Object.keys(msgs).forEach(k=>delete msgs[k]);Object.keys(DM).forEach(k=>delete DM[k]);DMLAST=0;DMINIT=false;BLK=[];prSig='';Object.keys(unread).forEach(k=>delete unread[k]);
 }
 async function switchAcc(nick){
   const a=accs.find(x=>x.nick==nick);if(!a||(me&&me.nick==a.nick))return;
@@ -1221,7 +1447,7 @@ function resizeImg(file,sz,cb){
   img.onerror=()=>{URL.revokeObjectURL(u);toast('Не удалось открыть картинку')};img.src=u;
 }
 const profPrev=()=>`${av(me.nick)}<div style="min-width:0"><b style="font-size:16px">${esc(dn(me.nick))}</b><div class="nt" style="margin:2px 0 0">@${esc(me.nick)}</div><div class="nt" style="margin:0">${esc(PROFILE.bio||'Расскажите о себе')}</div></div>`;
-function profChanged(re){saveProfile();if(re)renderSet();else{const p=$('pPrev');if(p)p.innerHTML=profPrev()}renderSide();renderMsgs()}
+function profChanged(re){saveProfile();pushProfile();if(re)renderSet();else{const p=$('pPrev');if(p)p.innerHTML=profPrev()}renderSide();renderMsgs()}
 function openSet(p){setPage=p||'home';renderSet();$('set').classList.add('show')}
 function renderSet(){
   const b=$('setBody');if(!b||!me)return;
@@ -1235,6 +1461,7 @@ function renderSet(){
     +row('👤','Профиль','Имя, фото, цвет, о себе','sp','profile')
     +row('🔔','Уведомления','Звуки, предпросмотр, кто зашёл в сеть','sp','notif')
     +row('🎧','Звук и микрофон','Динамик, микрофон, качество звонка','sp','audio')
+    +row('🛡️','Конфиденциальность','Кто видит профиль и кто может писать','sp','privacy')
     +row('🎨','Оформление','Тема, акцент, фон чата, размер текста','sp','look')
     +row('🔒','Безопасность','Облачный пароль, 2FA, устройства','sec')
     +row('👥','Аккаунты',accs.length+' из '+MAX_ACC,'sp','accs')
@@ -1249,8 +1476,17 @@ function renderSet(){
     <h4>Аватар</h4><div class="sw">${['-',...EMO_AV].map(e=>`<button class="ech ${(PROFILE.emoji||'-')==e?'on':''}" data-a="pEmoji" data-n="${e}">${e=='-'?'Аа':e}</button>`).join('')}</div>
     <h4>Цвет</h4><div class="sw">${['-',...COL].map(c=>`<button class="col ${(PROFILE.color||'-')==c?'on':''}" data-a="pColor" data-n="${c}" style="background:${c=='-'?'var(--s3)':c}">${c=='-'?'∅':''}</button>`).join('')}</div>
     <h4>Фото</h4><div class="sw"><button class="btn g sm" data-a="pPhoto">📷 Загрузить фото</button>${PROFILE.photo?'<button class="btn r sm" data-a="pPhotoDel">Убрать фото</button>':''}</div>
-    <div class="nt" style="margin-top:14px">Профиль пока хранится на этом устройстве — друзья увидят его, когда на сервере появится синхронизация профилей.</div>
+    <div class="nt" style="margin-top:14px">Профиль синхронизируется с сервером. Кто именно его видит — настраивается в «Настройки → Конфиденциальность».</div>
     <div class="acts"><button class="btn" data-a="setHome">Готово</button></div>`;
+  }else if(P=='privacy'){
+    const seg=(k,t,sub,opts)=>{const lab={all:'Все',friends:k=='dm'?'Только друзья':'Друзья',none:'Никто'};
+      return `<div class="prow"><div class="nm">${t}<small>${sub}</small></div><div class="seg" data-k="${k}" data-o="${opts.join(',')}" style="--n:${opts.length};--i:${Math.max(0,opts.indexOf(PRIV[k]))}"><i></i>${opts.map(o=>`<button class="${PRIV[k]==o?'on':''}" data-a="pv" data-n="${k}:${o}">${lab[o]}</button>`).join('')}</div></div>`};
+    const A3=['all','friends','none'];
+    h=hd('Конфиденциальность')+`<div class="nt">Пока человек не ваш друг, он видит вас как «Аноним» — если вы не выбрали «Все». Так выглядит ваш профиль:</div><div class="vpair" id="pvPrev">${privPrev()}</div>`
+    +seg('v_avatar','Аватар','Фото, эмодзи и цвет',A3)+seg('v_name','Имя','Отображаемое имя',A3)+seg('v_bio','О себе','Описание профиля',A3)+seg('v_status','Статус','Например: играю в Minecraft',A3)
+    +`<h4>Сообщения</h4>`+seg('dm','Кто может мне писать','Незнакомцы пишут анонимно, пока вы их не примете',['all','friends'])
+    +(BLK.length?`<h4>Заблокированные</h4>`+BLK.map(k=>`<div class="sr blk">${av(k,1)}<div class="nm"><b>@${esc(k)}</b></div><button class="btn g sm" data-a="unblk" data-n="${esc(k)}">Разблокировать</button></div>`).join(''):'')
+    +`<div class="acts"><button class="btn" data-a="setHome">Готово</button></div>`;
   }else if(P=='audio'){
     if(!DEV.t||Date.now()-DEV.t>4000)loadDevices();
     const opt=(arr,cur)=>'<option value="">По умолчанию</option>'+arr.map((d,i)=>`<option value="${esc(d.deviceId)}"${d.deviceId==cur?' selected':''}>${esc(d.label||('Устройство '+(i+1)))}</option>`).join('');
