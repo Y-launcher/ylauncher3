@@ -442,3 +442,10 @@ html.glass :is(.rb,.it,.thc):hover{background:rgba(255,255,255,.18);box-shadow:i
 html.glass :is(.rb,.btn,.it,.thc):active{transform:scale(.93)}
 html.glass .card{border-radius:26px}html.glass .side,html.glass .rail{border-radius:22px}
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){html.glass :is(.side,.rail,.hd,.inp,.card){background:var(--s1)!important}}
+
+.vbar{display:flex;align-items:center;gap:10px;margin:8px;padding:10px 12px;border-radius:16px;background:var(--acs);border:1px solid var(--ac);animation:barin .25s var(--e) both}
+.vbar .nm{flex:1;min-width:0}.vbar small{display:block;color:var(--mu);font-size:11px}
+.vdot{width:10px;height:10px;border-radius:50%;background:var(--ac);box-shadow:0 0 0 0 var(--ac);animation:vp 1.6s infinite}
+@keyframes vp{70%{box-shadow:0 0 0 9px transparent}100%{box-shadow:0 0 0 0 transparent}}
+.side .it small{display:block;color:var(--mu);font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html.glass .vbar{background:rgba(255,255,255,.16);backdrop-filter:blur(var(--gbl));-webkit-backdrop-filter:blur(var(--gbl))}
