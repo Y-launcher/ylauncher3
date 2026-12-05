@@ -219,7 +219,7 @@ async function startCall(){
   if(!cur||!me)return;
   if(CALL){CALL.min=false;callUI();return}
   const peer=cur,f=friendOf(peer);if(f&&f.status=='offline'&&!confirm(f.nick+' сейчас не в сети. Всё равно позвонить?'))return;
-  try{await getIce()}catch(e){return toast('Не удалось получить TURN-серверы — звонок отменён, чтобы не раскрывать IP')}
+  try{await getIce()}catch(e){return toast('Не удалось получить TURN-серверы ('+iceWhy(e)+') — звонок отменён, чтобы не раскрывать IP')}
   const s=await mic();if(!s)return;
   if(CALL||!me){s.getTracks().forEach(t=>t.stop());return}   // за время запроса микрофона мог прийти другой звонок
   CALL={peer,st:'out',stream:s,muted:false,out:true};
@@ -238,7 +238,7 @@ async function acceptCall(){
   if(CALL!==c){if(s)s.getTracks().forEach(t=>t.stop());return}
   if(!s)return endCall('',true,'decline');
   c.stream=s;c.st='conn';c.muted=false;
-  try{await makePc()}catch(e){if(CALL===c)endCall('Не удалось получить TURN-серверы',true,'decline');return}
+  try{await makePc()}catch(e){if(CALL===c)endCall('Не удалось получить TURN-серверы: '+iceWhy(e),true,'decline');return}
   if(CALL!==c)return;
   watch(s,me.nick);callUI();
   await sig(c.peer,'accept');
