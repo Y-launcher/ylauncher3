@@ -40,7 +40,7 @@ async function vSig(s){
 }
 async function vJoin(id){if(V.busy)return;V.busy=true;try{if(V.ch)await vLeave();
   if(!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia))return toast('Микрофон недоступен (нужен https)');
-  try{V.ice=await getIce()}catch(e){return toast('Не удалось получить TURN-серверы — вход отменён, чтобы не раскрывать IP')}
+  try{V.ice=await getIce()}catch(e){return toast('Не удалось получить TURN-серверы ('+iceWhy(e)+') — вход отменён, чтобы не раскрывать IP')}
   try{V.stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:SET.ec,noiseSuppression:SET.ns,autoGainControl:SET.agc,deviceId:SET.mic?{ideal:SET.mic}:undefined}})}catch(e){return toast('Нет доступа к микрофону')}
   const r=await rpc('sv_vjoin',{p_token:me.token,p_chan:id}),e=chk(r);if(e){V.stream.getTracks().forEach(t=>t.stop());V.stream=null;return toast(e)}
   V.ch=id;V.after=r.last;V.muted=false;V.n=r.members.length;V.prev=r.members.slice();V.me=vAn(V.stream);vBeep(1);r.members.forEach(vOffer);V.timer=setInterval(vTick,1000);await srvLoad()}finally{V.busy=false}}
