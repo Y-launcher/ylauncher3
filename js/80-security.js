@@ -19,6 +19,7 @@ async function openSec(){
   <h4>Активные устройства — ${sess.length}</h4>
   ${sess.map(s=>row(esc(s.device||'Неизвестное устройство')+(s.current?' <span class="tag on">это устройство</span>':''),'IP '+esc(s.ip||'—')+' · был(а) '+fmtT(s.seen),'',s.current?'':`<button class="btn r sm" data-a="endS" data-n="${esc(s.id)}">Завершить</button>`)).join('')}
   ${sess.length>1?'<div class="acts" style="margin-top:8px"><button class="btn g sm" data-a="endOthers">Завершить все остальные</button></div>':''}
+  ${e2SecHtml()}
   <div class="acts" style="margin-top:20px"><button class="btn r" data-a="logout">Выйти</button><button class="btn" data-a="secClose">Готово</button></div>`;
 }
 function cloudSet(has){
