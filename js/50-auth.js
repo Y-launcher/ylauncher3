@@ -69,4 +69,3 @@ function dropSession(show){
   if(show!==false)showAuth();renderAll();
 }
 async function logout(){const t=me&&me.token,n=me&&me.nick;if(t)await rpc('ys_logout',{p_token:t});if(n)wipeLocal(n);accs=accs.filter(a=>a.nick!=n);saveAccs();const nx=accs[0];dropSession(!nx);if(nx)switchAcc(nx.nick)}
-
