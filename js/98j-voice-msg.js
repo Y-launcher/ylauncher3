@@ -2,7 +2,10 @@
 /* Голосовые сообщения: запись (MediaRecorder), отправка как текст, плеер в чате */
 const VMX=/^🎤v1:([wmo]):(\d{1,3}):([A-Za-z0-9+\/=]+)$/,VMAX=60,VBARS=28;
 const VMT={w:'audio/webm',m:'audio/mp4',o:'audio/ogg'};
-let VR=null,VP=null;
+let VR=null,VP=null,VMLAST='';
+/* лимит длины закодированного сообщения (символов): сервер отклоняет слишком большие — «Некорректные данные». Сам подстраивается после отказа */
+const VML_K='ychat.vmlim';let VML=60000;try{const v=+localStorage.getItem(VML_K);if(v>=6000&&v<=200000)VML=v}catch(e){}
+const vmEst=raw=>Math.ceil(raw*4/3*4/3+120);
 
 /* стили */
 {const st=document.createElement('style');st.textContent=`
@@ -42,7 +45,7 @@ function vmHtml(m){
 {const f0=fmt;fmt=function(t){const m=typeof t=='string'&&VMX.exec(t);return m?vmHtml(m):f0(t)}}
 /* в тостах и системных уведомлениях вместо base64 — подпись */
 const vmClean=s=>String(s).replace(/🎤v1:[A-Za-z0-9+\/=:]*/g,'🎤 Голосовое сообщение');
-{const t0=toast;toast=function(t){return t0(typeof t=='string'?vmClean(t):t)}}
+{const t0=toast;toast=function(t){VMLAST=String(t);return t0(typeof t=='string'?vmClean(t):t)}}
 {const p0=pushNote;pushNote=function(t,b,s){return p0(t,typeof b=='string'?vmClean(b):b,s)}}
 
 /* воспроизведение */
@@ -94,8 +97,8 @@ async function vrStart(){
   if(VR){s.getTracks().forEach(t=>t.stop());return}
   const mt=['audio/webm;codecs=opus','audio/webm','audio/mp4','audio/ogg;codecs=opus'].find(t=>MediaRecorder.isTypeSupported(t))||'';
   let rec;try{rec=new MediaRecorder(s,mt?{mimeType:mt,audioBitsPerSecond:16000}:{audioBitsPerSecond:16000})}catch(e){s.getTracks().forEach(t=>t.stop());return toast('Не удалось начать запись')}
-  const R=VR={s,rec,ch:[],t0:Date.now(),send:false,mt:rec.mimeType||mt,hist:[],ctx:null,iv:0};
-  rec.ondataavailable=e=>{if(e.data&&e.data.size)R.ch.push(e.data)};
+  const R=VR={s,rec,ch:[],size:0,t0:Date.now(),send:false,mt:rec.mimeType||mt,hist:[],ctx:null,iv:0};
+  rec.ondataavailable=e=>{if(e.data&&e.data.size){R.ch.push(e.data);R.size+=e.data.size}};
   rec.onstop=()=>vrDone(R);
   try{R.ctx=new (window.AudioContext||window.webkitAudioContext)();const an=R.ctx.createAnalyser();an.fftSize=256;R.ctx.createMediaStreamSource(s).connect(an);R.an=an;R.buf=new Uint8Array(an.fftSize)}catch(e){}
   const w=$('vrw');w.innerHTML='';for(let i=0;i<40;i++)w.appendChild(document.createElement('i'));
@@ -107,7 +110,7 @@ async function vrStart(){
     const bs=w.children,off=40-R.hist.length;
     for(let i=0;i<40;i++){const v=i<off?0:R.hist[i-off];bs[i].style.height=(3+v*24)+'px'}
     const sb=document.querySelector('.vrs');if(sb)sb.style.setProperty('--lv',lv.toFixed(2));
-    if(sec>=VMAX)vrStop(true);
+    if(sec>=VMAX||vmEst(R.size)>VML*.95){if(sec<VMAX)toast('Достигнут максимум длины записи');vrStop(true)}
   },100);
   rec.start(250);
 }
@@ -125,11 +128,15 @@ async function vrDone(R){
   const blob=new Blob(R.ch,{type:R.mt||'audio/webm'});
   const data=await new Promise(r=>{const f=new FileReader();f.onload=()=>r(String(f.result).split(',')[1]||'');f.onerror=()=>r('');f.readAsDataURL(blob)});
   if(!data)return toast('Не удалось обработать запись');
+  const est=vmEst(blob.size);
+  if(est>VML)return toast('Запись слишком длинная для сервера — запишите короче');
   const code=/mp4/.test(R.mt)?'m':/ogg/.test(R.mt)?'o':'w';
   /* отправляем через обычную send(): шифрование, ЛС, незнакомцы и каналы работают как у текста */
   const inp=$('in'),old=inp.value;
   inp.value='🎤v1:'+code+':'+Math.min(999,sec)+':'+data;
-  try{await send()}finally{inp.value=(inp.value&&inp.value.startsWith('🎤v1:'))?old:inp.value||old}
+  VMLAST='';let failed=false;
+  try{await send();failed=!!inp.value&&inp.value.startsWith('🎤v1:')}finally{inp.value=(inp.value&&inp.value.startsWith('🎤v1:'))?old:inp.value||old}
+  if(failed&&/Некоррект/.test(VMLAST)){VML=Math.max(6000,Math.floor(est*.8));try{localStorage.setItem(VML_K,String(VML))}catch(e){}toast('Запись слишком длинная для сервера — лимит снижен, запишите короче')}
 }
 document.addEventListener('click',e=>{
   const p=e.target.closest&&e.target.closest('[data-vp]');
