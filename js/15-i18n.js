@@ -672,6 +672,16 @@ const DICT=[
 ["Отключить звук, голос и уведомления", "Вимкнути звук, голос і сповіщення", "Mute sound, voice and notifications", "Wyłącz dźwięk, głos i powiadomienia", "Ton, Stimme und Benachrichtigungen aus", "Silenciar sonido, voz y notificaciones", "Ses, konuşma ve bildirimleri kapat"],
 ["Разрешить уведомления", "Дозволити сповіщення", "Allow notifications", "Zezwól na powiadomienia", "Benachrichtigungen erlauben", "Permitir notificaciones", "Bildirimlere izin ver"],
 ["Системные уведомления заблокированы в браузере.", "Системні сповіщення заблоковано в браузері.", "System notifications are blocked in the browser.", "Powiadomienia systemowe są zablokowane w przeglądarce.", "Systembenachrichtigungen sind im Browser blockiert.", "Las notificaciones del sistema están bloqueadas en el navegador.", "Sistem bildirimleri tarayıcıda engellenmiş."],
+/* --- код из письма --- */
+["Мы отправили код на", "Ми надіслали код на", "We sent a code to", "Wysłaliśmy kod na", "Wir haben einen Code gesendet an", "Enviamos un código a", "Kod gönderildi:"],
+["Код из письма", "Код з листа", "Code from the email", "Kod z wiadomości e-mail", "Code aus der E-Mail", "Código del correo", "E-postadaki kod"],
+["Введите код из письма", "Введіть код з листа", "Enter the code from the email", "Wpisz kod z wiadomości", "Gib den Code aus der E-Mail ein", "Introduce el código del correo", "E-postadaki kodu gir"],
+["Отправить ещё раз", "Надіслати ще раз", "Send again", "Wyślij ponownie", "Erneut senden", "Enviar de nuevo", "Tekrar gönder"],
+["Код отправлен повторно", "Код надіслано повторно", "Code sent again", "Kod wysłany ponownie", "Code erneut gesendet", "Código reenviado", "Kod tekrar gönderildi"],
+["Неверный или просроченный код", "Невірний або прострочений код", "Wrong or expired code", "Nieprawidłowy lub wygasły kod", "Falscher oder abgelaufener Code", "Código incorrecto o caducado", "Kod yanlış veya süresi dolmuş"],
+["Не удалось отправить письмо", "Не вдалося надіслати лист", "Couldn’t send the email", "Nie udało się wysłać wiadomości", "E-Mail konnte nicht gesendet werden", "No se pudo enviar el correo", "E-posta gönderilemedi"],
+["Письмо уже отправлено — подождите минуту", "Лист уже надіслано — зачекайте хвилину", "The email was already sent — wait a minute", "Wiadomość już wysłano — poczekaj minutę", "Die E-Mail wurde bereits gesendet – warte eine Minute", "El correo ya se envió: espera un minuto", "E-posta zaten gönderildi — bir dakika bekle"],
+["Не удалось подтвердить почту", "Не вдалося підтвердити пошту", "Couldn’t verify the email", "Nie udało się potwierdzić adresu e-mail", "E-Mail konnte nicht bestätigt werden", "No se pudo verificar el correo", "E-posta doğrulanamadı"],
 ];
 
 /* ---------- шаблоны с подстановками: [regex, uk, en] ($1.. — группы) ---------- */
