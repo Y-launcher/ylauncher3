@@ -20,33 +20,8 @@ async function openSec(){
   ${sess.map(s=>row(esc(s.device||'Неизвестное устройство')+(s.current?' <span class="tag on">это устройство</span>':''),'IP '+esc(s.ip||'—')+' · был(а) '+fmtT(s.seen),'',s.current?'':`<button class="btn r sm" data-a="endS" data-n="${esc(s.id)}">Завершить</button>`)).join('')}
   ${sess.length>1?'<div class="acts" style="margin-top:8px"><button class="btn g sm" data-a="endOthers">Завершить все остальные</button></div>':''}
   ${e2SecHtml()}
-  <h4>Код безопасности (E2EE)</h4>
-  ${row('Код для входа с нового устройства','Не показывается на экране — только копирование. Никому не передавайте.','','<button class="btn g sm" data-sc="copy">Копировать</button>')}
   <div class="acts" style="margin-top:20px"><button class="btn r" data-a="logout">Выйти</button><button class="btn" data-a="secClose">Готово</button></div>`;
 }
-
-/* ---- копирование кода безопасности E2EE (без показа) ---- */
-/* ПОДКЛЮЧИТЬ: вернуть строку с кодом. Нужен код из e2SecHtml / e2-логики. */
-async function e2GetCode(){
-  // пример: return await e2.exportCode();
-  throw new Error('e2GetCode не подключена');
-}
-async function secCodeCopy(){
-  let code='';
-  try{code=String(await e2GetCode()||'')}catch(e){}
-  if(!code)return toast('Код недоступен');
-  try{await navigator.clipboard.writeText(code);toast('Код скопирован')}
-  catch(e){
-    const t=document.createElement('textarea');t.value=code;t.style.cssText='position:fixed;opacity:0';
-    document.body.appendChild(t);t.select();
-    let ok=false;try{ok=document.execCommand('copy')}catch(x){}
-    t.remove();toast(ok?'Код скопирован':'Не удалось скопировать');
-  }
-  code='';
-}
-document.addEventListener('click',e=>{
-  const b=e.target.closest&&e.target.closest('[data-sc="copy"]');if(b)secCodeCopy();
-});
 
 /* ---- остальное без изменений ---- */
 function cloudSet(has){
