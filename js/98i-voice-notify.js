@@ -27,12 +27,18 @@ function vnBeep(){
     o.connect(g);g.connect(vnCtx.destination);o.start(t+d);o.stop(t+d+.25);
   });
 }
-const vnLang=s=>/[\u0400-\u04FF]/.test(s)?'ru-RU':'en-US';
+/* фразы озвучки на языке интерфейса: [1, 2-4, 5+, «Новое сообщение от », « от », тест] */
+const VNT={ru:['новое сообщение','новых сообщения','новых сообщений','Новое сообщение от ',' от ','Привет, это проверка голоса'],
+  uk:['нове повідомлення','нові повідомлення','нових повідомлень','Нове повідомлення від ',' від ','Привіт, це перевірка голосу'],
+  en:['new message','new messages','new messages','New message from ',' from ','Hello, this is a voice test'],
+  pl:['nowa wiadomość','nowe wiadomości','nowych wiadomości','Nowa wiadomość od ',' od ','Cześć, to test głosu'],
+  de:['neue Nachricht','neue Nachrichten','neue Nachrichten','Neue Nachricht von ',' von ','Hallo, das ist ein Stimmtest'],
+  es:['mensaje nuevo','mensajes nuevos','mensajes nuevos','Mensaje nuevo de ',' de ','Hola, esto es una prueba de voz'],
+  tr:['yeni mesaj','yeni mesaj','yeni mesaj','Yeni mesaj: ',': ','Merhaba, bu bir ses testi']};
+const vnT=()=>VNT[LANG]||VNT.en,vnLang=()=>langInfo(LANG).loc;
 function vnPlural(n){
-  const a=n%10,b=n%100;
-  if(a==1&&b!=11)return n+' новое сообщение';
-  if(a>=2&&a<=4&&(b<10||b>=20))return n+' новых сообщения';
-  return n+' новых сообщений';
+  const t=vnT(),a=n%10,b=n%100,c=LANG=='ru'||LANG=='uk',p=LANG=='pl';
+  return n+' '+t[(c&&a==1&&b!=11)?0:((c||p)&&a>=2&&a<=4&&(b<10||b>=20))?1:2];
 }
 function vnSay(text,lang){
   if(!window.speechSynthesis||!window.SpeechSynthesisUtterance)return;
@@ -54,12 +60,12 @@ function vnFlush(){
   if(!VN.voice)return;
   names.forEach(n=>{
     const it=q[n];let s;
-    if(it.count>1)s=vnPlural(it.count)+' от '+n;
+    if(it.count>1)s=vnPlural(it.count)+vnT()[4]+n;
     else{
-      s='Новое сообщение от '+n;
+      s=vnT()[3]+n;
       if(VN.text&&it.text&&it.text!='Новое сообщение')s+='. '+it.text.slice(0,100);
     }
-    vnSay(s,vnLang(s));
+    vnSay(s,vnLang());
   });
 }
 function vnPush(name,text){
@@ -114,7 +120,7 @@ Object.assign(ACT,{
   vnTgl:k=>{if(!['snd','voice','text','dnd'].includes(k))return;VN[k]=!VN[k];vnSave();vnUnlock();renderSet()},
   vnTest:()=>{
     vnUnlock();vnBeep();
-    if(VN.voice){const s='Новое сообщение от Алекс'+(VN.text?'. Привет, это проверка голоса':'');vnSay(s,'ru-RU')}
+    if(VN.voice){const t=vnT(),s=t[3]+'Alex'+(VN.text?'. '+t[5]:'');vnSay(s,vnLang())}
   },
   vnPerm:()=>{if(window.Notification)Notification.requestPermission().then(()=>renderSet())}
 });
