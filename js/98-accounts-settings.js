@@ -40,6 +40,7 @@ function renderSet(){
     +row(IK('headphones'),'Звук и микрофон','Динамик, микрофон, качество звонка','sp','audio')
     +row(IK('shield'),'Конфиденциальность','Кто видит профиль и кто может писать','sp','privacy')
     +row(IK('palette'),'Оформление','Тема, акцент, фон чата, размер текста','sp','look')
+    +row(IK('globe'),'Язык',(typeof langInfo=='function'?langInfo(LANG).n:'Русский'),'langOpen')
     +row(IK('lock'),'Безопасность','Облачный пароль, 2FA, устройства','sec')
     +row(IK('users'),'Аккаунты',accs.length+' из '+MAX_ACC,'sp','accs')
     +row(IK('db'),'Данные','Очистка и сброс','sp','data')
@@ -121,4 +122,3 @@ function renderSet(){
   const dirn=(P!==lastSetPage&&$('set').classList.contains('show'))?(P=='home'?'pgback':'pgin'):'';lastSetPage=P;
   b.innerHTML=`<div class="pgw ${dirn}">${h}</div>`;if(P=='look')paintPrev();
 }
-
