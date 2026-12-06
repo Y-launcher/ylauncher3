@@ -113,6 +113,10 @@ const E2DET=`<div class="e2in">
 <p>Пароль сохраняется на этом устройстве, и его можно посмотреть в разделе «Безопасность», чтобы войти на другом устройстве. Тот, кто получит доступ к вашему открытому браузеру, сможет его увидеть — не оставляйте устройство без присмотра.</p>
 <p>Если пароль потерян на всех устройствах, восстановить его нельзя: останется создать новый ключ командой /e2ee-reset, но старые сообщения станут нечитаемыми.</p>
 </div>`;
+const E2SHORT=`<p>Он закрывает копию вашего ключа шифрования, которая хранится на сервере. Благодаря ей вы сможете читать переписку и на другом устройстве.</p>
+<p>Сервер пароль не видит: ключ шифруется в вашем браузере, а без пароля это просто случайные байты.</p>
+<p><b>Где его найти:</b> «Безопасность» → «Пароль шифрования» → «Показать пароль». Оттуда его можно скопировать и ввести на новом устройстве.</p>
+<p>Если пароль потерян на всех устройствах, восстановить его нельзя — останется создать новый ключ (/e2ee-reset), и старые сообщения станут нечитаемыми.</p>`;
 const E2CSS=`
 .e2m .e2c{width:min(440px,100%);max-height:92vh;overflow:auto}
 .e2m.show .e2c{animation:e2in .32s cubic-bezier(.2,.9,.3,1) both}
@@ -134,6 +138,14 @@ const E2CSS=`
 .e2det.open .e2in>*{animation:e2up .45s both}
 .e2det.open .e2in>*:nth-child(2){animation-delay:.04s}.e2det.open .e2in>*:nth-child(3){animation-delay:.08s}.e2det.open .e2in>*:nth-child(4){animation-delay:.12s}
 .e2det.open .e2in>*:nth-child(5){animation-delay:.16s}.e2det.open .e2in>*:nth-child(6){animation-delay:.2s}.e2det.open .e2in>*:nth-child(7){animation-delay:.24s}
+.e2vp{overflow:hidden;transition:height .4s cubic-bezier(.2,.9,.3,1)}
+.e2track{display:flex;align-items:flex-start;transition:transform .42s cubic-bezier(.2,.9,.3,1)}
+.e2track.d{transform:translateX(-100%)}
+.e2v{flex:0 0 100%;min-width:0;transition:opacity .3s}.e2v[inert]{opacity:0}
+.e2back{background:none;border:0;color:inherit;opacity:.8;cursor:pointer;font:inherit;font-size:13px;padding:2px 0;margin-bottom:6px}.e2back:hover{opacity:1}
+.e2s p{margin:0 0 10px;font-size:14px;line-height:1.55;opacity:.92}
+.e2track.d .e2s>*{animation:e2up .45s both}
+.e2track.d .e2s>*:nth-child(3){animation-delay:.05s}.e2track.d .e2s>*:nth-child(4){animation-delay:.1s}.e2track.d .e2s>*:nth-child(5){animation-delay:.15s}.e2track.d .e2s>*:nth-child(6){animation-delay:.2s}
 .e2blk{margin-top:16px;padding-top:14px;border-top:1px solid rgba(127,127,127,.25)}
 .e2val{display:grid;grid-template-rows:0fr;opacity:0;filter:blur(8px);transition:grid-template-rows .35s cubic-bezier(.2,.9,.3,1),opacity .3s,filter .35s,margin .35s}
 .e2val.open{grid-template-rows:1fr;opacity:1;filter:none;margin:10px 0}
@@ -143,37 +155,48 @@ const E2CSS=`
 const E2CHEV='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
 function e2css(){if(document.getElementById('e2css'))return;const st=document.createElement('style');st.id='e2css';st.textContent=E2CSS;document.head.appendChild(st)}
 function e2Toggle(btn,det){const o=!det.classList.contains('open');det.classList.toggle('open',o);btn.classList.toggle('open',o);btn.setAttribute('aria-expanded',o);if(o)setTimeout(()=>{const c=btn.closest('.e2c');if(c)c.scrollTo({top:c.scrollHeight,behavior:'smooth'})},120)}
-/* окно: Promise true — успех, null — закрыли */
+/* окно: Promise true — успех, null — закрыли. «Подробнее» плавно переключает на второй экран */
 function e2Dialog(o){
   e2css();
   return new Promise(res=>{
     const m=document.createElement('div');m.className='modal e2m';
-    m.innerHTML=`<div class="card e2c" role="dialog" aria-modal="true"><h3>${o.title}</h3><div class="nt">${o.intro}</div>
-      <label class="lb" for="e2p">${o.label}</label>
-      <div class="e2row"><input class="fi" id="e2p" type="${o.create?'text':'password'}" autocomplete="off" spellcheck="false" autocapitalize="off" value="${esc(o.value||'')}">
-        ${o.create?'<button class="btn g" type="button" data-e2="gen" title="Создать новый пароль">Новый</button><button class="btn g" type="button" data-e2="cp">Копировать</button>':'<button class="btn g" type="button" data-e2="eye">Показать</button>'}</div>
-      <button class="e2more" type="button" data-e2="more" aria-expanded="false"><span>Подробнее</span>${E2CHEV}</button>
-      <div class="e2det">${E2DET}</div>
-      <div class="er"></div>
-      <div class="acts"><button class="btn g" type="button" data-e2="cancel">${o.cancelT||'Отмена'}</button><button class="btn" type="button" data-e2="ok">${o.okT}</button></div></div>`;
+    m.innerHTML=`<div class="card e2c" role="dialog" aria-modal="true"><div class="e2vp"><div class="e2track">
+      <div class="e2v" id="e2v1">
+        <h3>${o.title}</h3><div class="nt">${o.intro}</div>
+        <label class="lb" for="e2p">${o.label}</label>
+        <div class="e2row"><input class="fi" id="e2p" type="${o.create?'text':'password'}" autocomplete="off" spellcheck="false" autocapitalize="off" value="${esc(o.value||'')}">
+          ${o.create?'<button class="btn g" type="button" data-e2="gen" title="Создать новый пароль">Новый</button><button class="btn g" type="button" data-e2="cp">Копировать</button>':'<button class="btn g" type="button" data-e2="eye">Показать</button>'}</div>
+        <button class="e2more" type="button" data-e2="more"><span>Подробнее</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="transform:rotate(-90deg)"><path d="m6 9 6 6 6-6"/></svg></button>
+        <div class="er"></div>
+        <div class="acts"><button class="btn g" type="button" data-e2="cancel">${o.cancelT||'Отмена'}</button><button class="btn" type="button" data-e2="ok">${o.okT}</button></div>
+      </div>
+      <div class="e2v e2s" id="e2v2" inert>
+        <button class="e2back" type="button" data-e2="back">‹ Назад</button>
+        <h3>Зачем нужен пароль шифрования</h3>
+        ${E2SHORT}
+        <div class="acts"><button class="btn" type="button" data-e2="back">Понятно</button></div>
+      </div></div></div></div>`;
     document.body.appendChild(m);
-    const q=s=>m.querySelector(s),inp=q('#e2p'),card=q('.e2c');
-    let fin=false,mo;
-    const kd=e=>{if(e.key=='Escape'){e.preventDefault();e.stopPropagation();close(null)}};
-    const close=v=>{if(fin)return;fin=true;if(mo)mo.disconnect();document.removeEventListener('keydown',kd,true);m.classList.add('e2out');setTimeout(()=>{m.classList.remove('show');m.remove()},220);res(v)};
+    const q=s=>m.querySelector(s),inp=q('#e2p'),card=q('.e2c'),vp=q('.e2vp'),tr=q('.e2track'),v1=q('#e2v1'),v2=q('#e2v2');
+    let fin=false,mo,det=false;
+    const setH=()=>{vp.style.height=(det?v2:v1).scrollHeight+'px'};
+    const ro=window.ResizeObserver?new ResizeObserver(setH):null;if(ro){ro.observe(v1);ro.observe(v2)}
+    const view=d=>{det=d;tr.classList.toggle('d',d);v1.inert=d;v2.inert=!d;setH();setTimeout(()=>{(d?q('.e2s [data-e2=back]'):inp).focus({preventScroll:true})},260)};
+    const kd=e=>{if(e.key=='Escape'){e.preventDefault();e.stopPropagation();det?view(false):close(null)}};
+    const close=v=>{if(fin)return;fin=true;if(mo)mo.disconnect();if(ro)ro.disconnect();document.removeEventListener('keydown',kd,true);m.classList.add('e2out');setTimeout(()=>{m.classList.remove('show');m.remove()},220);res(v)};
     const go=async()=>{const b=q('[data-e2=ok]'),er=q('.er');er.textContent='';b.disabled=true;let e='';
       try{e=await o.onOk(inp.value.trim())}catch(x){e='Ошибка: '+x.message}
       b.disabled=false;
       if(e){er.textContent=e;card.classList.remove('e2sk');void card.offsetWidth;card.classList.add('e2sk')}else close(true)};
     m.addEventListener('click',e=>{const t=e.target.closest('[data-e2]');if(!t)return;const a=t.dataset.e2;
-      if(a=='more')e2Toggle(t,q('.e2det'));
+      if(a=='more')view(true);else if(a=='back')view(false);
       else if(a=='gen'){inp.value=genPw();q('.er').textContent=''}
       else if(a=='cp'){navigator.clipboard.writeText(inp.value).then(()=>{t.textContent='Скопировано';setTimeout(()=>t.textContent='Копировать',1300)}).catch(()=>{})}
       else if(a=='eye'){const h=inp.type=='password';inp.type=h?'text':'password';t.textContent=h?'Скрыть':'Показать'}
       else if(a=='ok')go();else if(a=='cancel')close(null)});
     inp.addEventListener('keydown',e=>{if(e.key=='Enter'){e.preventDefault();go()}});
     document.addEventListener('keydown',kd,true);
-    requestAnimationFrame(()=>{m.classList.add('show');mo=new MutationObserver(()=>{if(!m.classList.contains('show')&&!fin)close(null)});mo.observe(m,{attributes:true,attributeFilter:['class']});inp.focus();if(o.create)inp.select()});
+    requestAnimationFrame(()=>{m.classList.add('show');setH();mo=new MutationObserver(()=>{if(!m.classList.contains('show')&&!fin)close(null)});mo.observe(m,{attributes:true,attributeFilter:['class']});inp.focus({preventScroll:true});if(o.create)inp.select()});
   });
 }
 async function e2eeCreateWith(tk,gen,pass,nick){
@@ -322,29 +345,24 @@ async function unseal(other,body){
   return body;
 }
 
-/* ---- «Безопасность → Пароль шифрования» (вставляется в уже существующее окно) ---- */
+/* ---- «Безопасность → Пароль шифрования»: HTML вставляется шаблоном в 80-security.js, события — здесь ---- */
 let e2Timer=0;
-function e2SecEnsure(){
-  const b=document.getElementById('secBody');if(!b||!b.firstElementChild||b.querySelector('#e2pwBlk'))return;
+function e2SecHtml(){
   e2css();
-  const blk=document.createElement('div');blk.className='e2blk';blk.id='e2pwBlk';
-  blk.innerHTML=`<div class="lb">Пароль шифрования</div>
+  return `<div class="e2blk" id="e2pwBlk"><h4>Пароль шифрования</h4>
     <div class="nt">Нужен, чтобы читать переписку на другом устройстве: войдите в аккаунт там и введите этот пароль.</div>
     <div class="e2val"><div><code id="e2pv"></code></div></div>
-    <div class="e2bt"><button class="btn g" type="button" data-e2s="show">Показать пароль</button><button class="btn g" type="button" data-e2s="cp" style="display:none">Копировать</button></div>
+    <div class="e2bt"><button class="btn g sm" type="button" data-e2s="show">Показать пароль</button><button class="btn g sm" type="button" data-e2s="cp" style="display:none">Копировать</button></div>
     <button class="e2more" type="button" data-e2s="more" aria-expanded="false"><span>Подробнее</span>${E2CHEV}</button>
-    <div class="e2det">${E2DET}</div>`;
-  const ac=[...b.children].reverse().find(x=>x.classList&&x.classList.contains('acts'));
-  ac?b.insertBefore(blk,ac):b.appendChild(blk);
+    <div class="e2det">${E2DET}</div></div>`;
 }
 function e2SecHide(){clearTimeout(e2Timer);const v=document.querySelector('#e2pwBlk .e2val'),s=document.querySelector('#e2pwBlk [data-e2s=show]'),c=document.querySelector('#e2pwBlk [data-e2s=cp]');
   if(v)v.classList.remove('open');if(s)s.textContent='Показать пароль';if(c)c.style.display='none';
   setTimeout(()=>{const p=document.getElementById('e2pv');if(p)p.textContent=''},350)}
 (function e2SecInit(){
   const sec=document.getElementById('sec'),body=document.getElementById('secBody');if(!sec||!body)return;
-  new MutationObserver(e2SecEnsure).observe(body,{childList:true});
-  new MutationObserver(()=>{if(sec.classList.contains('show'))e2SecEnsure();else e2SecHide()}).observe(sec,{attributes:true,attributeFilter:['class']});
-  body.addEventListener('click',async e=>{const t=e.target.closest('[data-e2s]');if(!t)return;const a=t.dataset.e2s,blk=t.closest('#e2pwBlk');
+  new MutationObserver(()=>{if(!sec.classList.contains('show'))e2SecHide()}).observe(sec,{attributes:true,attributeFilter:['class']});
+  body.addEventListener('click',async e=>{const t=e.target.closest('[data-e2s]');if(!t)return;const a=t.dataset.e2s,blk=t.closest('#e2pwBlk');if(!blk)return;
     if(a=='more'){e2Toggle(t,blk.querySelector('.e2det'));return}
     const v=blk.querySelector('.e2val'),p=blk.querySelector('#e2pv'),cp=blk.querySelector('[data-e2s=cp]'),sh=blk.querySelector('[data-e2s=show]');
     if(a=='cp'){try{await navigator.clipboard.writeText(p.textContent);cp.textContent='Скопировано';setTimeout(()=>cp.textContent='Копировать',1300)}catch(x){}return}
@@ -355,5 +373,4 @@ function e2SecHide(){clearTimeout(e2Timer);const v=document.querySelector('#e2pw
     v.classList.add('open');sh.textContent='Скрыть';cp.style.display=pw?'':'none';
     clearTimeout(e2Timer);e2Timer=setTimeout(e2SecHide,30000);
   });
-  if(sec.classList.contains('show'))e2SecEnsure();
 })();
