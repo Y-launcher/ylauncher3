@@ -4,7 +4,7 @@
      сверху — языки, подходящие по региону/часовому поясу/языку браузера;
    • язык хранится в localStorage ('ychat.lang'), меняется в Настройки → Язык и на экране входа;
    • исходный язык кода — русский, перевод накладывается на лету (тексты, подсказки, уведомления, диалоги, даты);
-   • ru, uk, en переведены полностью; pl, de, es, tr — основные экраны, остальное показывается по-английски. */
+   • ru, uk, en переведены полностью; pl, de, es, tr — основные экраны и голосовые функции, остальное показывается по-английски. */
 
 const LANGS=[
   {c:'ru',n:'Русский',e:'Russian',loc:'ru-RU',i:0},
@@ -648,6 +648,30 @@ const DICT=[
 /* --- экран выбора языка в настройках / входе --- */
 ["Сообщения","Повідомлення","Messages","Wiadomości","Nachrichten","Mensajes","Mesajlar"],
 ["Сменить язык","Змінити мову","Change language"]
+/* --- голосовые сообщения и уведомления --- */
+["Голосовое сообщение", "Голосове повідомлення", "Voice message", "Wiadomość głosowa", "Sprachnachricht", "Mensaje de voz", "Sesli mesaj"],
+["🎤 Голосовое сообщение", "🎤 Голосове повідомлення", "🎤 Voice message", "🎤 Wiadomość głosowa", "🎤 Sprachnachricht", "🎤 Mensaje de voz", "🎤 Sesli mesaj"],
+["Записать голосовое сообщение", "Записати голосове повідомлення", "Record a voice message", "Nagraj wiadomość głosową", "Sprachnachricht aufnehmen", "Grabar un mensaje de voz", "Sesli mesaj kaydet"],
+["Запись не поддерживается в этом браузере", "Запис не підтримується в цьому браузері", "Recording isn’t supported in this browser", "Nagrywanie nie jest obsługiwane w tej przeglądarce", "Aufnahme wird in diesem Browser nicht unterstützt", "La grabación no es compatible con este navegador", "Bu tarayıcıda kayıt desteklenmiyor"],
+["Не удалось воспроизвести", "Не вдалося відтворити", "Couldn’t play it", "Nie udało się odtworzyć", "Wiedergabe fehlgeschlagen", "No se pudo reproducir", "Oynatılamadı"],
+["Не удалось начать запись", "Не вдалося почати запис", "Couldn’t start recording", "Nie udało się rozpocząć nagrywania", "Aufnahme konnte nicht gestartet werden", "No se pudo iniciar la grabación", "Kayıt başlatılamadı"],
+["Не удалось обработать запись", "Не вдалося обробити запис", "Couldn’t process the recording", "Nie udało się przetworzyć nagrania", "Aufnahme konnte nicht verarbeitet werden", "No se pudo procesar la grabación", "Kayıt işlenemedi"],
+["Слишком короткое сообщение", "Занадто коротке повідомлення", "Message is too short", "Wiadomość jest za krótka", "Nachricht ist zu kurz", "El mensaje es demasiado corto", "Mesaj çok kısa"],
+["Запись слишком длинная для сервера — запишите короче", "Запис задовгий для сервера — запишіть коротше", "The recording is too long for the server — record a shorter one", "Nagranie jest za długie dla serwera — nagraj krótsze", "Die Aufnahme ist für den Server zu lang – nimm eine kürzere auf", "La grabación es demasiado larga para el servidor: graba una más corta", "Kayıt sunucu için çok uzun — daha kısa bir kayıt yap"],
+["Запись слишком длинная для сервера — лимит снижен, запишите короче", "Запис задовгий для сервера — ліміт знижено, запишіть коротше", "The recording is too long for the server — limit lowered, record a shorter one", "Nagranie jest za długie dla serwera — limit obniżony, nagraj krótsze", "Die Aufnahme ist für den Server zu lang – Limit gesenkt, nimm eine kürzere auf", "La grabación es demasiado larga para el servidor: límite reducido, graba una más corta", "Kayıt sunucu için çok uzun — sınır düşürüldü, daha kısa bir kayıt yap"],
+["Достигнут максимум длины записи", "Досягнуто максимальної довжини запису", "Maximum recording length reached", "Osiągnięto maksymalną długość nagrania", "Maximale Aufnahmelänge erreicht", "Se alcanzó la duración máxima de grabación", "Maksimum kayıt uzunluğuna ulaşıldı"],
+["Воспроизвести", "Відтворити", "Play", "Odtwórz", "Abspielen", "Reproducir", "Oynat"],
+["Отменить", "Скасувати", "Cancel", "Anuluj", "Abbrechen", "Cancelar", "İptal"],
+["Голосовые уведомления", "Голосові сповіщення", "Voice notifications", "Powiadomienia głosowe", "Sprachbenachrichtigungen", "Notificaciones de voz", "Sesli bildirimler"],
+["Голос", "Голос", "Voice", "Głos", "Stimme", "Voz", "Ses"],
+["Читать текст", "Читати текст", "Read the text", "Czytaj treść", "Text vorlesen", "Leer el texto", "Metni oku"],
+["Не беспокоить", "Не турбувати", "Do not disturb", "Nie przeszkadzać", "Nicht stören", "No molestar", "Rahatsız etme"],
+["Сигнал при новом сообщении в фоне", "Сигнал про нове повідомлення у фоні", "Sound for new messages in the background", "Dźwięk nowej wiadomości w tle", "Ton bei neuer Nachricht im Hintergrund", "Sonido de mensaje nuevo en segundo plano", "Arka planda yeni mesaj sesi"],
+["Озвучивать «Новое сообщение от …»", "Озвучувати «Нове повідомлення від …»", "Announce “New message from …”", "Odczytuj „Nowa wiadomość od …”", "„Neue Nachricht von …“ vorlesen", "Anunciar «Mensaje nuevo de …»", "“… kişisinden yeni mesaj” seslendir"],
+["Озвучивать первые 100 символов", "Озвучувати перші 100 символів", "Read the first 100 characters", "Odczytuj pierwsze 100 znaków", "Die ersten 100 Zeichen vorlesen", "Leer los primeros 100 caracteres", "İlk 100 karakteri oku"],
+["Отключить звук, голос и уведомления", "Вимкнути звук, голос і сповіщення", "Mute sound, voice and notifications", "Wyłącz dźwięk, głos i powiadomienia", "Ton, Stimme und Benachrichtigungen aus", "Silenciar sonido, voz y notificaciones", "Ses, konuşma ve bildirimleri kapat"],
+["Разрешить уведомления", "Дозволити сповіщення", "Allow notifications", "Zezwól na powiadomienia", "Benachrichtigungen erlauben", "Permitir notificaciones", "Bildirimlere izin ver"],
+["Системные уведомления заблокированы в браузере.", "Системні сповіщення заблоковано в браузері.", "System notifications are blocked in the browser.", "Powiadomienia systemowe są zablokowane w przeglądarce.", "Systembenachrichtigungen sind im Browser blockiert.", "Las notificaciones del sistema están bloqueadas en el navegador.", "Sistem bildirimleri tarayıcıda engellenmiş."],
 ];
 
 /* ---------- шаблоны с подстановками: [regex, uk, en] ($1.. — группы) ---------- */
