@@ -1,6 +1,22 @@
 /* ============================================================ вход */
 let A={mode:'in',step:'pw',email:'',pw:'',hint:''};
 function showAuth(){$('auth').classList.add('show');renderAuth()}
+/* ---- подтверждение почты кодом: Supabase Auth OTP (письмо шлёт сам Supabase) ---- */
+const mailOk=()=>A.mailOk==A.email.toLowerCase()&&Date.now()-(A.mailAt||0)<9*60e3;
+async function mailSend(email){
+  try{const r=await fetch(DB_URL+'/auth/v1/otp',{method:'POST',headers:{apikey:DB_KEY,'Content-Type':'application/json'},body:JSON.stringify({email,create_user:true})});
+    return r.ok?'':r.status==429?'rate':'Не удалось отправить письмо'}catch(e){return 'Нет связи с сервером'}
+}
+async function mailCheck(email,code){
+  try{const r=await fetch(DB_URL+'/auth/v1/verify',{method:'POST',headers:{apikey:DB_KEY,'Content-Type':'application/json'},body:JSON.stringify({type:'email',email,token:code})});
+    const j=await r.json().catch(()=>({}));if(!r.ok||!j.access_token)return 'Неверный или просроченный код';
+    return (await rpc('ychat_mail_mark',{},j.access_token))=='ok'?'':'Не удалось подтвердить почту'}catch(e){return 'Нет связи с сервером'}
+}
+async function mailStart(again){
+  const e=await mailSend(A.email);if(e&&e!='rate')return renderAuth(e);
+  A.step='mail';renderAuth(e=='rate'?'Письмо уже отправлено — подождите минуту':again?'Код отправлен повторно':'');
+}
+document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('[data-mail-again]'))mailStart(true)});
 function renderAuth(err){
   const s=A.step,t=A.mode;
   let h='';
@@ -9,6 +25,8 @@ function renderAuth(err){
     ${t=='up'?`<label class="lb">Ник (необязательно — придумаем сами)</label><input class="fi" id="a_nick" maxlength="16" autocomplete="username">`:''}
     <label class="lb">Почта</label><input class="fi" id="a_email" type="email" spellcheck="false" autocapitalize="off" value="${esc(A.email)}" autocomplete="email">
     <label class="lb">Пароль${t=='up'?' (минимум 8 символов)':''}</label><input class="fi" id="a_pw" type="password" autocomplete="${t=='up'?'new-password':'current-password'}">`;
+  }else if(s=='mail'){
+    h=`<div class="nt">Мы отправили код на</div><b>${esc(A.email)}</b><label class="lb">Код из письма</label><input class="fi" id="a_mail" autocomplete="one-time-code" inputmode="numeric" maxlength="8"><button class="btn g sm" type="button" data-mail-again style="margin-top:10px">Отправить ещё раз</button>`;
   }else if(s=='totp'){
     h=`<label class="lb">Код из приложения-аутентификатора (или резервный код)</label><input class="fi" id="a_code" autocomplete="one-time-code" inputmode="numeric">`;
   }else{
@@ -23,13 +41,14 @@ async function authGo(){
   const go=$('aGo');if(!hasCrypto)return;
   try{
     if(A.step=='pw'){
-      A.email=v('a_email').trim();A.pw=v('a_pw');A.code='';A.cloud='';
+      if(!A.again){A.email=v('a_email').trim();A.pw=v('a_pw');A.nick=v('a_nick').trim()}A.again=0;A.code='';A.cloud='';
       if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(A.email)||A.email.length>254)return renderAuth('Введите корректную почту');
       if(!A.pw)return renderAuth('Введите пароль');
       if(A.mode=='up'){
-        let nick=v('a_nick').trim();const auto=!nick;
+        let nick=A.nick||'';const auto=!nick;
         if(!auto&&!/^[A-Za-z0-9_]{3,16}$/.test(nick))return renderAuth('Ник: 3–16 символов, латиница, цифры, _');
         if(A.pw.length<8)return renderAuth('Пароль — минимум 8 символов');
+        if(!mailOk())return mailStart();
         go.disabled=true;go.textContent='…';
         const hh=await acctHash(A.email,A.pw);let r,f;
         for(let i=0;i<6;i++){
@@ -39,11 +58,17 @@ async function authGo(){
           if(!(auto&&r=='taken_nick'))break;
         }
         if(typeof r!='string'||!r.startsWith('ok')){
+          if(r=='need_mail'){A.mailOk='';return mailStart()}
           return renderAuth({captcha:ST.captcha,locked:'Слишком много попыток регистрации, попробуйте позже',taken_nick:'Этот ник занят',taken_email:'Эта почта уже используется',invalid:'Некорректные данные'}[r]||'Не удалось создать аккаунт');
         }
         const tok=r.startsWith('ok:')?r.slice(3).split(':').pop():'';
         if(tok)rpc('launcher_logout',{p_token:tok}); // токен регистрации не нужен: входим через ys_login
-      }
+      }else if(!mailOk())return mailStart();
+    }else if(A.step=='mail'){
+      const c=v('a_mail').replace(/\s/g,'');if(!/^\d{6,8}$/.test(c))return renderAuth('Введите код из письма');
+      go.disabled=true;go.textContent='…';
+      const e=await mailCheck(A.email,c);if(e)return renderAuth(e);
+      A.mailOk=A.email.toLowerCase();A.mailAt=Date.now();A.step='pw';A.again=1;return authGo();
     }else if(A.step=='totp'){A.code=v('a_code').trim();if(!A.code)return renderAuth('Введите код')}
     else{A.cloud=v('a_cloud');if(!A.cloud)return renderAuth('Введите облачный пароль')}
     go.disabled=true;go.textContent='…';
@@ -54,6 +79,7 @@ async function authGo(){
       if(!upsertAcc(na)){rpc('ys_logout',{p_token:na.token});return renderAuth('Максимум '+MAX_ACC+' аккаунта на устройстве')}
       if(me)resetState(true);
       me=na;saveSess();A.pw='';A.cloud='';A.code='';A.adding=0;return startApp()}
+    if(s=='need_mail'){A.mailOk='';return mailStart()}
     if(s=='need_totp'){A.step='totp';return renderAuth()}
     if(s=='need_cloud'){A.step='cloud';A.hint=r.hint||'';return renderAuth()}
     if(s=='bad_totp'){A.step='totp';return renderAuth('Неверный код')}
