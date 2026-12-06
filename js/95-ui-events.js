@@ -25,7 +25,7 @@ const ACT={
   sec:(...a)=>openSec(...a),secClose:()=>$('sec').classList.remove('show'),
   cloudSet:n=>cloudSet(n=='1'),cloudDel,totpOn,totpOff,bkRegen,endS,endOthers,
   logout:()=>{if(confirm('Выйти из аккаунта на этом устройстве?'))logout()},
-  fcancel:()=>$('frm').classList.remove('show'),
+  fcancel:()=>$('frm').classList.remove('show'),langOpen:()=>langPick(true),
   amode:n=>{A.mode=n;A.step='pw';renderAuth()},aback:()=>{A.step='pw';renderAuth()},ago:(...a)=>authGo(...a),
   set:()=>openSet('home'),setClose:()=>$('set').classList.remove('show'),setHome:()=>{setPage='home';renderSet()},setP:()=>openSet('profile'),sp:n=>{setPage=n;renderSet()},
   theme:n=>{if(n&&!TH.some(t=>t[0]==n))return;appear.theme=n||null;saveAp();apply()},bg:n=>{appear.bg=okBg(n);saveAp();apply()},
@@ -94,5 +94,3 @@ document.addEventListener('touchend',e=>{
   if(dx>0&&tx0<36)setSide(true);
   else if(dx<0&&$('side').classList.contains('open'))setSide(false);
 },{passive:true});
-
-
