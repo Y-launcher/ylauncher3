@@ -1,7 +1,7 @@
 /* ------------------------------------------------------------ RPC */
-async function rpc(fn,body){
+async function rpc(fn,body,jwt){
   try{
-    const s=JSON.stringify(body||{}),r=await fetch(`${DB_URL}/rest/v1/rpc/${fn}`,{method:'POST',headers:{apikey:DB_KEY,'Content-Type':'application/json',Accept:'application/json'},body:s,keepalive:s.length<60000,signal:(window.AbortSignal&&AbortSignal.timeout?AbortSignal.timeout(20000):undefined)});
+    const s=JSON.stringify(body||{}),r=await fetch(`${DB_URL}/rest/v1/rpc/${fn}`,{method:'POST',headers:Object.assign({apikey:DB_KEY,'Content-Type':'application/json',Accept:'application/json'},jwt?{Authorization:'Bearer '+jwt}:{}),body:s,keepalive:s.length<60000,signal:(window.AbortSignal&&AbortSignal.timeout?AbortSignal.timeout(20000):undefined)});
     const t=await r.text();
     if(!r.ok){if(r.status==404&&t.includes('PGRST202'))return{__missing:fn};return{__err:r.status}}
     return t?JSON.parse(t):null;
@@ -23,4 +23,3 @@ function chk(r){
   if(s=='auth')sessionLost();
   return ST[s]||('Ошибка: '+s);
 }
-
