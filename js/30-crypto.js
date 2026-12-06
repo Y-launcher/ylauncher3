@@ -94,18 +94,104 @@ function ask(title,fields,okT,fn,note){
     mo.observe($('frm'),{attributes:true,attributeFilter:['class']});
   });
 }
+/* ---- пароль шифрования: генерация, хранение на устройстве, окна ---- */
+const PWA='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+function genPw(){const u=crypto.getRandomValues(new Uint8Array(20));let s='';for(let i=0;i<20;i++){s+=PWA[u[i]&31];if(i%4==3&&i<19)s+='-'}return s}
+function pwVariants(p){const o=[p],c=p.replace(/[\s-]/g,'').toUpperCase();
+  if(c.length==20&&[...c].every(x=>PWA.includes(x))){const f=c.match(/.{4}/g).join('-');if(f!==p)o.push(f)}return o}
+const pwKey=n=>n+'#pw';
+const getSavedPw=async n=>{try{const r=await idbGet(pwKey(n));return r&&r.pass||null}catch(e){return null}};
+const savePw=async(n,p)=>{try{await idbPut({nick:pwKey(n),pass:p})}catch(e){}};
+
+const E2DET=`<div class="e2in">
+<h4>Зачем нужен пароль</h4>
+<p>Ваши сообщения шифруются ключом, который создаётся на этом устройстве и не покидает его в открытом виде. Чтобы читать переписку и с другого устройства, копия ключа хранится на сервере — только в зашифрованном виде. Пароль шифрования — это то, чем закрыта эта копия.</p>
+<h4>Почему это безопасно</h4>
+<p>Пароль не отправляется на сервер: ключ шифруется прямо в браузере (PBKDF2, 600&nbsp;000 итераций + AES-256-GCM). Сервер, его администратор или тот, кто получил доступ к базе, видит лишь набор случайных байтов и не может прочитать сообщения.</p>
+<p>Созданный автоматически пароль — 20 случайных символов (около 100 бит), подобрать его практически невозможно. Он не связан с паролем аккаунта: утечка одного не раскрывает другое.</p>
+<h4>Что важно знать</h4>
+<p>Пароль сохраняется на этом устройстве, и его можно посмотреть в разделе «Безопасность», чтобы войти на другом устройстве. Тот, кто получит доступ к вашему открытому браузеру, сможет его увидеть — не оставляйте устройство без присмотра.</p>
+<p>Если пароль потерян на всех устройствах, восстановить его нельзя: останется создать новый ключ командой /e2ee-reset, но старые сообщения станут нечитаемыми.</p>
+</div>`;
+const E2CSS=`
+.e2m .e2c{width:min(440px,100%);max-height:92vh;overflow:auto}
+.e2m.show .e2c{animation:e2in .32s cubic-bezier(.2,.9,.3,1) both}
+.e2m.e2out .e2c{animation:e2out .2s ease-in both}
+.e2m.e2out{transition:opacity .2s;opacity:0}
+.e2c.e2sk{animation:e2sk .36s both!important}
+@keyframes e2in{from{opacity:0;transform:translateY(14px) scale(.97)}to{opacity:1;transform:none}}
+@keyframes e2out{to{opacity:0;transform:translateY(8px) scale(.98)}}
+@keyframes e2sk{20%{transform:translateX(-7px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(3px)}}
+@keyframes e2up{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.e2row{display:flex;gap:6px;align-items:center}.e2row .fi{flex:1;min-width:0;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;letter-spacing:.3px}
+.e2row .btn{padding:8px 10px;white-space:nowrap}
+.e2more{display:inline-flex;align-items:center;gap:6px;margin:12px 0 0;padding:4px 2px;background:none;border:0;color:inherit;opacity:.8;cursor:pointer;font:inherit;font-size:13px}.e2more:hover{opacity:1}
+.e2more svg{width:14px;height:14px;transition:transform .35s cubic-bezier(.2,.9,.3,1)}.e2more.open svg{transform:rotate(180deg)}
+.e2det{display:grid;grid-template-rows:0fr;opacity:0;transition:grid-template-rows .4s cubic-bezier(.2,.9,.3,1),opacity .3s,margin .4s}
+.e2det.open{grid-template-rows:1fr;opacity:1;margin-top:8px}
+.e2det>.e2in{overflow:hidden;min-height:0;font-size:13px;line-height:1.55}
+.e2in h4{margin:10px 0 4px;font-size:13px}.e2in p{margin:0 0 6px;opacity:.88}
+.e2det.open .e2in>*{animation:e2up .45s both}
+.e2det.open .e2in>*:nth-child(2){animation-delay:.04s}.e2det.open .e2in>*:nth-child(3){animation-delay:.08s}.e2det.open .e2in>*:nth-child(4){animation-delay:.12s}
+.e2det.open .e2in>*:nth-child(5){animation-delay:.16s}.e2det.open .e2in>*:nth-child(6){animation-delay:.2s}.e2det.open .e2in>*:nth-child(7){animation-delay:.24s}
+.e2blk{margin-top:16px;padding-top:14px;border-top:1px solid rgba(127,127,127,.25)}
+.e2val{display:grid;grid-template-rows:0fr;opacity:0;filter:blur(8px);transition:grid-template-rows .35s cubic-bezier(.2,.9,.3,1),opacity .3s,filter .35s,margin .35s}
+.e2val.open{grid-template-rows:1fr;opacity:1;filter:none;margin:10px 0}
+.e2val>div{overflow:hidden;min-height:0}.e2val code{display:block;padding:10px 12px;border-radius:10px;background:rgba(127,127,127,.15);font:14px ui-monospace,SFMono-Regular,Consolas,monospace;word-break:break-all;user-select:all}
+.e2bt{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+@media (prefers-reduced-motion:reduce){.e2m *,.e2blk *{animation:none!important;transition:none!important}}`;
+const E2CHEV='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
+function e2css(){if(document.getElementById('e2css'))return;const st=document.createElement('style');st.id='e2css';st.textContent=E2CSS;document.head.appendChild(st)}
+function e2Toggle(btn,det){const o=!det.classList.contains('open');det.classList.toggle('open',o);btn.classList.toggle('open',o);btn.setAttribute('aria-expanded',o);if(o)setTimeout(()=>{const c=btn.closest('.e2c');if(c)c.scrollTo({top:c.scrollHeight,behavior:'smooth'})},120)}
+/* окно: Promise true — успех, null — закрыли */
+function e2Dialog(o){
+  e2css();
+  return new Promise(res=>{
+    const m=document.createElement('div');m.className='modal e2m';
+    m.innerHTML=`<div class="card e2c" role="dialog" aria-modal="true"><h3>${o.title}</h3><div class="nt">${o.intro}</div>
+      <label class="lb" for="e2p">${o.label}</label>
+      <div class="e2row"><input class="fi" id="e2p" type="${o.create?'text':'password'}" autocomplete="off" spellcheck="false" autocapitalize="off" value="${esc(o.value||'')}">
+        ${o.create?'<button class="btn g" type="button" data-e2="gen" title="Создать новый пароль">Новый</button><button class="btn g" type="button" data-e2="cp">Копировать</button>':'<button class="btn g" type="button" data-e2="eye">Показать</button>'}</div>
+      <button class="e2more" type="button" data-e2="more" aria-expanded="false"><span>Подробнее</span>${E2CHEV}</button>
+      <div class="e2det">${E2DET}</div>
+      <div class="er"></div>
+      <div class="acts"><button class="btn g" type="button" data-e2="cancel">${o.cancelT||'Отмена'}</button><button class="btn" type="button" data-e2="ok">${o.okT}</button></div></div>`;
+    document.body.appendChild(m);
+    const q=s=>m.querySelector(s),inp=q('#e2p'),card=q('.e2c');
+    let fin=false,mo;
+    const kd=e=>{if(e.key=='Escape'){e.preventDefault();e.stopPropagation();close(null)}};
+    const close=v=>{if(fin)return;fin=true;if(mo)mo.disconnect();document.removeEventListener('keydown',kd,true);m.classList.add('e2out');setTimeout(()=>{m.classList.remove('show');m.remove()},220);res(v)};
+    const go=async()=>{const b=q('[data-e2=ok]'),er=q('.er');er.textContent='';b.disabled=true;let e='';
+      try{e=await o.onOk(inp.value.trim())}catch(x){e='Ошибка: '+x.message}
+      b.disabled=false;
+      if(e){er.textContent=e;card.classList.remove('e2sk');void card.offsetWidth;card.classList.add('e2sk')}else close(true)};
+    m.addEventListener('click',e=>{const t=e.target.closest('[data-e2]');if(!t)return;const a=t.dataset.e2;
+      if(a=='more')e2Toggle(t,q('.e2det'));
+      else if(a=='gen'){inp.value=genPw();q('.er').textContent=''}
+      else if(a=='cp'){navigator.clipboard.writeText(inp.value).then(()=>{t.textContent='Скопировано';setTimeout(()=>t.textContent='Копировать',1300)}).catch(()=>{})}
+      else if(a=='eye'){const h=inp.type=='password';inp.type=h?'text':'password';t.textContent=h?'Скрыть':'Показать'}
+      else if(a=='ok')go();else if(a=='cancel')close(null)});
+    inp.addEventListener('keydown',e=>{if(e.key=='Enter'){e.preventDefault();go()}});
+    document.addEventListener('keydown',kd,true);
+    requestAnimationFrame(()=>{m.classList.add('show');mo=new MutationObserver(()=>{if(!m.classList.contains('show')&&!fin)close(null)});mo.observe(m,{attributes:true,attributeFilter:['class']});inp.focus();if(o.create)inp.select()});
+  });
+}
+async function e2eeCreateWith(tk,gen,pass,nick){
+  const live=()=>gen===E2.gen&&me&&me.token==tk;
+  const k=await e2eeNewKey(pass,nick);
+  const rr=await rpc('ys_pubkey_set',{p_token:tk,p_pub:k.pub,p_wrapped:k.wrapped});
+  if(!rr||rr.status!='ok')return svErr(rr);
+  try{await idbPut({nick,priv:k.priv,pub:k.pub,kid:k.kid})}catch(x){}
+  await savePw(nick,pass);
+  if(live()){E2.me={priv:k.priv,pub:k.pub,kid:k.kid};E2.mode='on';E2.keys=Object.create(null);E2.peers=Object.create(null)}
+  return '';
+}
 function e2eeCreateFlow(tk,gen){
-  const nick=nk(),live=()=>gen===E2.gen&&me&&me.token==tk;
-  return ask('Включить сквозное шифрование',[{k:'p',l:'Пароль шифрования (минимум 10 символов)',t:'password'},{k:'p2',l:'Повторите пароль',t:'password'}],'Включить',async v=>{
-    if(v.p.length<10)return 'Пароль слишком короткий (минимум 10 символов)';
-    if(v.p!==v.p2)return 'Пароли не совпадают';
-    const k=await e2eeNewKey(v.p,nick);
-    const rr=await rpc('ys_pubkey_set',{p_token:tk,p_pub:k.pub,p_wrapped:k.wrapped});
-    if(!rr||rr.status!='ok')return svErr(rr);
-    try{await idbPut({nick,priv:k.priv,pub:k.pub,kid:k.kid})}catch(x){}
-    if(live()){E2.me={priv:k.priv,pub:k.pub,kid:k.kid};E2.mode='on';E2.keys=Object.create(null);E2.peers=Object.create(null)}
-    return '';
-  },'Ключ создаётся на этом устройстве. На сервер уходит только публичный ключ и приватный, зашифрованный этим паролем. Пароль нужен для входа с нового устройства; <b>восстановить его нельзя</b>.');
+  const nick=nk();
+  return e2Dialog({create:1,title:'Включить сквозное шифрование',
+    intro:'Чтобы читать переписку на других устройствах, ключ шифрования хранится на сервере под этим паролем. Мы создали надёжный пароль за вас — его можно заменить своим. Позже он всегда доступен в разделе «Безопасность».',
+    label:'Пароль шифрования',value:genPw(),okT:'Включить',cancelT:'Позже',
+    onOk:async p=>{if(p.length<10)return 'Пароль слишком короткий (минимум 10 символов)';return e2eeCreateWith(tk,gen,p,nick)}});
 }
 async function e2eeRun(tk,gen){
   const live=()=>gen===E2.gen&&me&&me.token==tk,nick=nk();
@@ -122,16 +208,23 @@ async function e2eeRun(tk,gen){
   if(has&&rec&&rec.pub===r.pub){E2.me={priv:rec.priv,pub:rec.pub,kid:rec.kid};E2.mode='on';return}
   if(rec)idbDel(nick).catch(()=>{});
   if(has&&r.wrapped){
-    await ask('Разблокировать шифрование',[{k:'p',l:'Пароль шифрования',t:'password'}],'Разблокировать',async v=>{
-      let pk8,priv;
-      try{pk8=await unwrapKey(v.p,nick,r.wrapped)}catch(e){return 'Неверный пароль шифрования'}
+    const open=async pass=>{   // '' — успех, иначе текст ошибки
+      let pk8,priv,used;
+      for(const v of pwVariants(pass)){try{pk8=await unwrapKey(v,nick,r.wrapped);used=v;break}catch(e){}}
+      if(!pk8)return 'Неверный пароль шифрования';
       try{priv=await crypto.subtle.importKey('pkcs8',pk8,ECDH,false,['deriveBits'])}catch(e){return 'Ключ повреждён'}
       new Uint8Array(pk8).fill(0);
       const k={priv,pub:r.pub,kid:await kidOf(unb64(r.pub))};
       try{await idbPut({nick,priv:k.priv,pub:k.pub,kid:k.kid})}catch(e){}
+      await savePw(nick,used);
       if(live()){E2.me=k;E2.mode='on'}
       return '';
-    },'Введите пароль шифрования, заданный при включении E2EE. Ключ расшифруется только на этом устройстве.');
+    };
+    const sp=await getSavedPw(nick);
+    const silent=sp?(await open(sp))==='':false;   // пароль уже сохранён на этом устройстве — окно не нужно
+    if(!silent)await e2Dialog({title:'Разблокировать шифрование',
+      intro:'Введите пароль шифрования, заданный при включении E2EE. Если вы входите с нового устройства — откройте «Безопасность → Пароль шифрования» на старом и скопируйте его оттуда.',
+      label:'Пароль шифрования',okT:'Разблокировать',cancelT:'Позже',onOk:p=>open(p)});
   }else await e2eeCreateFlow(tk,gen);
   if(live()&&E2.mode!='on')toast('Шифрование не разблокировано: новые сообщения пойдут по слабой схеме. Перезагрузите страницу, чтобы повторить.');
 }
@@ -228,3 +321,39 @@ async function unseal(other,body){
   if(body.startsWith('enc1:'))return unsealV1(other,body);
   return body;
 }
+
+/* ---- «Безопасность → Пароль шифрования» (вставляется в уже существующее окно) ---- */
+let e2Timer=0;
+function e2SecEnsure(){
+  const b=document.getElementById('secBody');if(!b||!b.firstElementChild||b.querySelector('#e2pwBlk'))return;
+  e2css();
+  const blk=document.createElement('div');blk.className='e2blk';blk.id='e2pwBlk';
+  blk.innerHTML=`<div class="lb">Пароль шифрования</div>
+    <div class="nt">Нужен, чтобы читать переписку на другом устройстве: войдите в аккаунт там и введите этот пароль.</div>
+    <div class="e2val"><div><code id="e2pv"></code></div></div>
+    <div class="e2bt"><button class="btn g" type="button" data-e2s="show">Показать пароль</button><button class="btn g" type="button" data-e2s="cp" style="display:none">Копировать</button></div>
+    <button class="e2more" type="button" data-e2s="more" aria-expanded="false"><span>Подробнее</span>${E2CHEV}</button>
+    <div class="e2det">${E2DET}</div>`;
+  const ac=[...b.children].reverse().find(x=>x.classList&&x.classList.contains('acts'));
+  ac?b.insertBefore(blk,ac):b.appendChild(blk);
+}
+function e2SecHide(){clearTimeout(e2Timer);const v=document.querySelector('#e2pwBlk .e2val'),s=document.querySelector('#e2pwBlk [data-e2s=show]'),c=document.querySelector('#e2pwBlk [data-e2s=cp]');
+  if(v)v.classList.remove('open');if(s)s.textContent='Показать пароль';if(c)c.style.display='none';
+  setTimeout(()=>{const p=document.getElementById('e2pv');if(p)p.textContent=''},350)}
+(function e2SecInit(){
+  const sec=document.getElementById('sec'),body=document.getElementById('secBody');if(!sec||!body)return;
+  new MutationObserver(e2SecEnsure).observe(body,{childList:true});
+  new MutationObserver(()=>{if(sec.classList.contains('show'))e2SecEnsure();else e2SecHide()}).observe(sec,{attributes:true,attributeFilter:['class']});
+  body.addEventListener('click',async e=>{const t=e.target.closest('[data-e2s]');if(!t)return;const a=t.dataset.e2s,blk=t.closest('#e2pwBlk');
+    if(a=='more'){e2Toggle(t,blk.querySelector('.e2det'));return}
+    const v=blk.querySelector('.e2val'),p=blk.querySelector('#e2pv'),cp=blk.querySelector('[data-e2s=cp]'),sh=blk.querySelector('[data-e2s=show]');
+    if(a=='cp'){try{await navigator.clipboard.writeText(p.textContent);cp.textContent='Скопировано';setTimeout(()=>cp.textContent='Копировать',1300)}catch(x){}return}
+    if(v.classList.contains('open')){e2SecHide();return}
+    if(!me||E2.mode!='on'){toast('Шифрование не включено или не разблокировано на этом устройстве');return}
+    const pw=await getSavedPw(nk());
+    p.textContent=pw||'Пароль на этом устройстве не сохранён (ключ создан до обновления). Это пароль, который вы вводили при включении шифрования; если его нет — создайте новый ключ командой /e2ee-reset.';
+    v.classList.add('open');sh.textContent='Скрыть';cp.style.display=pw?'':'none';
+    clearTimeout(e2Timer);e2Timer=setTimeout(e2SecHide,30000);
+  });
+  if(sec.classList.contains('show'))e2SecEnsure();
+})();
