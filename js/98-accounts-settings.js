@@ -52,7 +52,7 @@ function renderSet(){
     <label class="lb">Статус</label><input class="fi" id="p_status" maxlength="60" value="${esc(PROFILE.status)}" placeholder="например: играю в Minecraft" autocomplete="off">
     <h4>Аватар</h4><div class="sw">${['-',...EMO_AV].map(e=>`<button class="ech ${(PROFILE.emoji||'-')==e?'on':''}" data-a="pEmoji" data-n="${e}">${e=='-'?'Аа':e}</button>`).join('')}</div>
     <h4>Цвет</h4><div class="sw">${['-',...COL].map(c=>`<button class="col ${(PROFILE.color||'-')==c?'on':''}" data-a="pColor" data-n="${c}" style="background:${c=='-'?'var(--s3)':c}">${c=='-'?'∅':''}</button>`).join('')}</div>
-    <h4>Фото</h4><div class="sw"><button class="btn g sm" data-a="pPhoto">${IK('camera',14)} Загрузить фото</button>${PROFILE.photo?'<button class="btn r sm" data-a="pPhotoDel">Убрать фото</button>':''}</div>
+    <h4>Фото</h4><div class="sw"><button class="btn g sm" data-a="pPhoto">${IK('camera',14)} Загрузить фото</button>${PROFILE.photo?'<button class="btn r sm" data-a="pPhotoDel">Убрать фото</button>':''}</div>${pfxUI()}
     <div class="nt" style="margin-top:14px">Профиль синхронизируется с сервером. Кто именно его видит — настраивается в «Настройки → Конфиденциальность».</div>
     <div class="acts"><button class="btn" data-a="setHome">Готово</button></div>`;
   }else if(P=='privacy'){
@@ -99,7 +99,7 @@ function renderSet(){
     +(custom?`<button class="bgt on" id="bgCustom" title="Ваша картинка" aria-label="Ваша картинка"></button>`:'')
     +`<button class="bgt" data-a="bgFile" title="Загрузить свою картинку" aria-label="Загрузить свою картинку">${IK('upload',18)}</button></div>`
     +`<h4>Размер текста</h4><div class="seg lkseg" data-k="font" style="--n:3;--i:${fi}"><i></i>${seg3.map(x=>`<button class="${SET.font==x[0]?'on':''}" data-a="font" data-n="${x[0]}">${x[1]}</button>`).join('')}</div>`
-    +glassUI(tg)+turnUI(tg)+`<h4>Движение</h4>`+tg('motion','Анимации','Плавные переходы окон и списков')
+    +glassUI(tg)+dzUI()+turnUI(tg)+`<h4>Движение</h4>`+tg('motion','Анимации','Плавные переходы окон и списков')
     +`<div class="acts" style="justify-content:space-between"><button class="btn g" data-a="resetLook">Сбросить</button><button class="btn" data-a="setHome">Готово</button></div>`;
   }else if(P=='accs'){
     h=hd('Аккаунты')+`<div class="nt">На одном устройстве можно держать до ${MAX_ACC} аккаунтов и быстро переключаться между ними.</div>`
@@ -113,7 +113,7 @@ function renderSet(){
   }else{
     h=hd('О YChat')+`<div class="logoBig" data-a="egg"></div><div style="text-align:center"><b style="font-size:18px">YChat</b><div class="nt">Версия ${VER} · ранний доступ</div></div>
     <div class="nt" style="margin-top:12px">⚠️ Это только первые версии YChat. Многое ещё сыро, но дальше всё будет нормально — быстрее, удобнее и красивее.</div>
-    <div class="nt">📜 Раньше YLauncher был обычной «приглашалкой» друзей прямо в лаунчере. Из неё вырос отдельный мессенджер: личные чаты, голосовые звонки, шифрование.</div>
+    <div class="nt">📜 Раньше YChat был обычной «приглашалкой» друзей в YLauncher. Из неё вырос отдельный мессенджер: личные чаты, голосовые звонки, шифрование.</div>
     <div class="nt">🐞 Нашли баг или угрозу? Напишите в официальном чате — сообщение придёт разработчику на почту.</div>`
     +row(IK('mail'),'Написать разработчику','Официальный чат YChat','toOff')
     +`<div class="acts"><button class="btn" data-a="setHome">Готово</button></div>`;
